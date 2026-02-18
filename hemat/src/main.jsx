@@ -1,10 +1,18 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Provider } from 'react-redux'
+import store from './store'
+import { db } from './shared/services/db'
+import { seedDatabase } from './shared/services/seedData'
 import './index.css'
 import App from './App.jsx'
 
+seedDatabase(db);
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <Provider store={store}>
+      <App />
+    </Provider>
   </StrictMode>,
 )

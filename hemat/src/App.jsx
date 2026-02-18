@@ -1,35 +1,76 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { Layout, Menu } from 'antd';
+import { HomeOutlined, PlusCircleOutlined, WalletOutlined, BarChartOutlined, SearchOutlined } from '@ant-design/icons';
+import { BrowserRouter as Router, Route, Switch, Redirect, useHistory, useLocation } from 'react-router-dom';
+import { useLoadData } from './shared/hooks/useLoadData';
+import Dashboard from './features/dashboard/components/Dashboard';
+import TransactionList from './features/transactions/components/TransactionList';
+import TransactionDetail from './features/transactions/components/TransactionDetail';
+import AddTransaction from './features/transactions/components/AddTransaction';
+import WalletList from './features/wallets/components/WalletList';
 
-function App() {
-  const [count, setCount] = useState(0)
+const { Content } = Layout;
+
+const BottomNav = ({ current, onNavigate }) => (
+  <Menu
+    mode="horizontal"
+    selectedKeys={[current]}
+    onClick={({ key }) => onNavigate(key)}
+    style={{ position: 'fixed', bottom: 0, width: '100%', zIndex: 1000 }}
+    items={[
+      { key: '/', icon: <HomeOutlined />, label: 'Home' },
+      { key: '/transactions', icon: <SearchOutlined />, label: 'Transactions' },
+      { key: '/add', icon: <PlusCircleOutlined />, label: 'Add' },
+      { key: '/wallets', icon: <WalletOutlined />, label: 'Wallets' },
+      { key: '/insights', icon: <BarChartOutlined />, label: 'Insights' },
+    ]}
+  />
+);
+
+const Insights = () => <div style={{ padding: 24 }}>Insights</div>;
+
+function AppLayout() {
+  const history = useHistory();
+  const location = useLocation();
+
+  const getCurrentKey = () => {
+    const path = location.pathname;
+    if (path === '/') return '/';
+    if (path.startsWith('/transactions')) return '/transactions';
+    if (path.startsWith('/wallets')) return '/wallets';
+    if (path.startsWith('/insights')) return '/insights';
+    if (path.startsWith('/add')) return '/add';
+    return '/';
+  };
+
+  const handleNavigate = (key) => {
+    history.push(key);
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <Layout style={{ minHeight: '100vh', paddingBottom: 60 }}>
+      <Content style={{ padding: '0', marginTop: 24 }}>
+        <Switch>
+          <Route exact path="/" component={Dashboard} />
+          <Route exact path="/transactions" component={TransactionList} />
+          <Route path="/transactions/:id" component={TransactionDetail} />
+          <Route path="/add" component={AddTransaction} />
+          <Route path="/wallets" component={WalletList} />
+          <Route path="/insights" component={Insights} />
+          <Redirect to="/" />
+        </Switch>
+      </Content>
+      <BottomNav current={getCurrentKey()} onNavigate={handleNavigate} />
+    </Layout>
+  );
 }
 
-export default App
+function App() {
+  useLoadData();
+  return (
+    <Router>
+      <AppLayout />
+    </Router>
+  );
+}
+
+export default App;
