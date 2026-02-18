@@ -191,10 +191,12 @@ src/
 store/
 ├── index.js           # Store configuration
 ├── slices/
-│   ├── transactions.js
-│   ├── wallets.js
-│   ├── categories.js
-│   └── auth.js
+│   ├── transactionsSlice.js
+│   ├── walletsSlice.js
+│   ├── categoriesSlice.js
+│   ├── notificationsSlice.js  # notification items array, unread count, mark-read actions
+│   ├── profileSlice.js        # displayName, avatar, currencyPref, loaded from IndexedDB
+│   └── themeSlice.js          # 'light' | 'dark', persisted via profileSlice
 └── selectors/         # Memoized selectors
 ```
 
@@ -237,6 +239,48 @@ npm install antd @reduxjs/toolkit react-redux react-router-dom@5 dexie
 
 ---
 
-**Architecture Document Complete!**
+## Phase 2 Architecture Updates (Sprint Change 2026-02-18)
 
-Document saved: `_bmad-output/planning-artifacts/architecture.md`
+### IndexedDB Tables (Updated)
+
+**OLD:** `transactions`, `wallets`, `categories`
+
+**NEW:** `transactions`, `wallets`, `categories`, `notifications`, `userProfile`
+
+| Table | Purpose |
+|-------|---------|
+| `notifications` | Stores notification records: id, type, message, read, createdAt |
+| `userProfile` | Single-row store: displayName, avatar, currencyPref, theme, notificationPrefs |
+
+### Routing (Updated)
+
+| Route | Component | Notes |
+|-------|-----------|-------|
+| `/` | Dashboard | Home tab |
+| `/add` | AddTransaction | Add tab |
+| `/transactions` | TransactionList | Transactions tab |
+| `/transactions/:id` | TransactionDetail | — |
+| `/wallets` | WalletList | Via top menu |
+| `/categories` | CategoryList | Via top menu |
+| `/insights` | Insights | Via top menu |
+| `/profile` | Profile | NEW — via top menu |
+
+### Navigation Pattern (Updated)
+
+**Bottom Nav (3 tabs — core frequent actions):**
+- Home | Add | Transactions
+
+**Top Header Menu (secondary screens):**
+- Wallets | Categories | Insights | Profile
+
+### Theme & Dark Mode Architecture
+
+- Ant Design `ConfigProvider` wraps entire app in `App.jsx`
+- Theme tokens defined in `shared/theme/tokens.js`
+- `themeSlice` in Redux stores `'light' | 'dark'` preference
+- Ant Design algorithms: `theme.defaultAlgorithm` (light) / `theme.darkAlgorithm` (dark)
+- Theme preference persisted to `userProfile` IndexedDB table
+
+---
+
+**Architecture Document Updated — Phase 2**

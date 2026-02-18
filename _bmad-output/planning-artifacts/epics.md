@@ -80,6 +80,9 @@ This document provides the complete epic and story breakdown for hemat, decompos
 - Epic 4: Categories & Budgets
 - Epic 5: Insights & Analytics
 - Epic 6: Post-MVP Features (Future)
+- Epic 7: Notifications & Alerts
+- Epic 8: User Profile
+- Epic 9: UI Revamp & Polish
 
 ---
 
@@ -405,3 +408,204 @@ So that I can manage my funds.
 As a user,
 I want to earn streaks and badges for consistent rating,
 So that I stay motivated to track my spending.
+
+---
+
+## Epic 7: Notifications & Alerts
+
+**Goal:** Upgrade the existing transient alert system to a persistent, dismissable in-app notification center.
+
+**FR Coverage:** F17, F18, F19
+
+### Story 7.1: Notification Center UI
+
+As a user,
+I want to see a notification center with a bell icon in the app header,
+So that I can review all my past alerts in one place.
+
+**Acceptance Criteria:**
+
+**Given** The app header is visible
+**When** I tap the bell icon
+**Then** A drawer/panel opens showing a list of notifications with unread count badge
+**And** Each notification shows message, type (budget/streak), and timestamp
+**And** I can mark notifications as read individually or all at once
+
+### Story 7.2: Upgrade Budget Alerts
+
+As a user,
+I want budget threshold alerts to appear in the notification center,
+So that I have a persistent record of all budget warnings.
+
+**Acceptance Criteria:**
+
+**Given** A category reaches 75%, 90%, or 100%+ of its budget
+**When** The threshold is crossed
+**Then** A notification record is created in `notificationsSlice` and stored in IndexedDB
+**And** The notification appears in the notification center
+**And** The bell icon shows an unread count badge
+**And** The existing transient Ant Design message is also shown for immediate feedback
+
+### Story 7.3: Streak Reminder Notifications
+
+As a user,
+I want to receive an in-app reminder when I haven't logged a transaction today,
+So that I stay motivated to maintain my streak.
+
+**Acceptance Criteria:**
+
+**Given** No transaction has been logged today
+**When** The user opens the app
+**Then** A streak reminder notification is created and shown in the notification center
+**And** The reminder is not repeated if already shown today
+**And** The user can disable streak reminders from the Profile settings
+
+---
+
+## Epic 8: User Profile
+
+**Goal:** Give users a personal identity within the app and a centralized settings screen.
+
+**FR Coverage:** F20, F21, F23 (dark mode toggle), F19 (notification prefs)
+
+### Story 8.1: Profile Screen
+
+As a user,
+I want a dedicated profile screen accessible from the header menu,
+So that I can see my personal info and app settings in one place.
+
+**Acceptance Criteria:**
+
+**Given** I tap "Profile" in the top header menu
+**When** The profile screen loads at `/profile`
+**Then** I see my display name, avatar (initials or emoji), and currency preference
+**And** An "Edit Profile" button is available
+**And** App settings (dark mode, notification preferences) are shown below the profile info
+
+### Story 8.2: Edit Profile
+
+As a user,
+I want to edit my display name and avatar,
+So that I can personalize the app.
+
+**Acceptance Criteria:**
+
+**Given** I am on the profile screen
+**When** I tap "Edit Profile" and update my name or avatar
+**Then** Changes are saved to IndexedDB `userProfile` table and to `profileSlice`
+**And** The updated name/avatar is reflected in the profile screen immediately
+
+### Story 8.3: App Settings on Profile
+
+As a user,
+I want to toggle dark mode and notification preferences from the profile screen,
+So that I can control the app's appearance and behavior.
+
+**Acceptance Criteria:**
+
+**Given** I am on the profile screen
+**When** I toggle dark mode
+**Then** The app switches between light and dark themes immediately
+**And** The preference is persisted to `userProfile` in IndexedDB
+
+**Given** I am on the profile screen
+**When** I toggle streak reminders off
+**Then** No streak reminder notifications are created on subsequent app opens
+**And** The preference is persisted to `userProfile` in IndexedDB
+
+---
+
+## Epic 9: UI Revamp & Polish
+
+**Goal:** Transform the app from functional to polished — new design system, dark mode, improved navigation, and better mobile UX.
+
+**FR Coverage:** F22, F23, F24, F25, F26
+
+**Implementation Note:** This epic should be implemented FIRST (before Epics 7 and 8) so all new screens are built in the new design system.
+
+### Story 9.1: Ant Design Theme Customization
+
+As a developer,
+I want to configure a custom Ant Design theme with a new color palette and typography,
+So that the app has a distinctive, polished visual identity.
+
+**Acceptance Criteria:**
+
+**Given** The app wraps all content in `ConfigProvider`
+**When** Theme tokens are applied
+**Then** Primary color, border-radius, font family, and spacing use the new design tokens
+**And** All existing components inherit the new theme automatically
+**And** Theme tokens are defined in `shared/theme/tokens.js`
+
+### Story 9.2: Dark Mode
+
+As a user,
+I want to switch between light and dark mode,
+So that I can use the app comfortably in any lighting condition.
+
+**Acceptance Criteria:**
+
+**Given** The `themeSlice` has a `mode` value of `'light'` or `'dark'`
+**When** The mode changes
+**Then** `ConfigProvider` switches between `theme.defaultAlgorithm` and `theme.darkAlgorithm`
+**And** The switch is instantaneous without page reload
+**And** The mode persists across app restarts (stored in `userProfile`)
+
+### Story 9.3: Navigation Redesign
+
+As a user,
+I want a simplified bottom navigation with 3 core tabs and a header menu for secondary screens,
+So that the most common actions are always one tap away.
+
+**Acceptance Criteria:**
+
+**Given** The app is open
+**When** I look at the bottom navigation
+**Then** I see exactly 3 tabs: Home | Add | Transactions
+**And** A header/top bar contains a menu icon that opens a drawer/dropdown with: Wallets, Categories, Insights, Profile
+**And** All existing routes remain accessible (no routes are removed)
+**And** The current active tab/route is visually highlighted
+
+### Story 9.4: Dashboard Card Redesign
+
+As a user,
+I want the dashboard to display a visually clear hero balance card and summary cards,
+So that I can instantly understand my financial status.
+
+**Acceptance Criteria:**
+
+**Given** I am on the dashboard
+**When** The page loads
+**Then** A large hero card shows total balance with prominent typography
+**And** Income and expense summary cards are displayed below with clear color coding (green/red)
+**And** The top spending categories section has improved visual hierarchy
+**And** Recent transactions use the new list item design from Story 9.5
+
+### Story 9.5: List & Detail Card Redesign
+
+As a user,
+I want transaction list items, wallet cards, and category cards to have a cleaner, more readable design,
+So that I can scan information quickly.
+
+**Acceptance Criteria:**
+
+**Given** I am on any list screen (transactions, wallets, categories)
+**When** Items are rendered
+**Then** Each item uses consistent padding, typography hierarchy, and icon placement
+**And** Amounts are right-aligned with color coding (income green, expense red)
+**And** Cards have subtle shadows and rounded corners consistent with the new theme
+
+### Story 9.6: Mobile UX Polish
+
+As a user,
+I want the app to feel smooth and responsive on mobile,
+So that using it is a pleasant experience.
+
+**Acceptance Criteria:**
+
+**Given** I am using the app on a mobile device
+**When** I interact with any tappable element
+**Then** All tap targets are at minimum 44px in height/width
+**And** Page transitions have smooth fade or slide animations
+**And** Lists support swipe-to-reveal actions where applicable
+**And** Loading states are shown for all async operations

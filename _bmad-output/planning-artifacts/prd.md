@@ -530,6 +530,16 @@ The app provides insights like:
 | F14 | Budget Alerts | Notifications when near budget limit |
 | F15 | Wallet Transfers | Transfer between wallets |
 | F16 | Streaks & Badges | Gamification for rating consistency |
+| F17 | Notification Center | In-app notification history with bell icon in header |
+| F18 | Budget Alert Upgrade | Persistent banners + notification log for budget thresholds |
+| F19 | Streak Reminders | In-app notification when no transaction logged today/this week |
+| F20 | User Profile | Local profile: display name, avatar, currency pref — stored in IndexedDB |
+| F21 | Profile Screen | Dedicated /profile route with editable user info and app settings |
+| F22 | UI Theme Revamp | New color palette via Ant Design theme token customization |
+| F23 | Dark Mode | Light/dark mode toggle, preference persisted in user profile |
+| F24 | Simplified Navigation | Bottom nav: 3 tabs (Home, Add, Transactions); top header menu for secondary screens |
+| F25 | Improved Card Layouts | Dashboard, list items, wallet/category cards redesigned for readability |
+| F26 | Mobile UX Polish | Touch gesture support, larger tap targets, smooth page transitions |
 
 ## Non-Functional Requirements
 
