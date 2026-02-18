@@ -2,6 +2,7 @@ import { Layout, Menu } from 'antd';
 import { HomeOutlined, PlusCircleOutlined, WalletOutlined, AppstoreOutlined, SearchOutlined, BarChartOutlined } from '@ant-design/icons';
 import { BrowserRouter as Router, Route, Switch, Redirect, useHistory, useLocation } from 'react-router-dom';
 import { useLoadData } from './shared/hooks/useLoadData';
+import { useBudgetAlerts } from './shared/hooks/useBudgetAlerts';
 import Dashboard from './features/dashboard/components/Dashboard';
 import TransactionList from './features/transactions/components/TransactionList';
 import TransactionDetail from './features/transactions/components/TransactionDetail';
@@ -68,6 +69,7 @@ function AppLayout() {
 
 function App() {
   useLoadData();
+  useBudgetAlerts();
   return (
     <Router>
       <AppLayout />

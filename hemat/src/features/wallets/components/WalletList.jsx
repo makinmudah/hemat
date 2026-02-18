@@ -4,6 +4,7 @@ import { Form, Input, Button, Card, Typography, Modal, message, Tag, Flex } from
 import { PlusOutlined, EditOutlined, DeleteOutlined, InboxOutlined } from '@ant-design/icons';
 import { addWallet, updateWallet, deleteWallet } from '@/store/slices/walletsSlice';
 import { db } from '@/shared/services/db';
+import WalletTransfer from './WalletTransfer';
 
 const { Text } = Typography;
 
@@ -113,6 +114,8 @@ export function WalletList() {
         >
           Add Wallet
         </Button>
+
+        <WalletTransfer style={{ marginLeft: 8 }} />
 
         {activeWallets.length === 0 ? (
           <Text type="secondary">No wallets yet</Text>
