@@ -113,7 +113,7 @@ development_status:
   # ─────────────────────────────────────────────────────────────────────────
   epic-9: in-progress
   9-1-ant-design-theme-customization: review
-  9-2-dark-mode: backlog
+  9-2-dark-mode: review
   9-3-navigation-redesign: backlog
   9-4-dashboard-card-redesign: backlog
   9-5-list-and-detail-card-redesign: backlog
