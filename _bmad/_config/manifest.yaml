@@ -1,0 +1,21 @@
+installation:
+  version: 6.0.0-Beta.8
+  installDate: 2026-02-14T13:00:28.808Z
+  lastUpdated: 2026-02-14T13:00:28.808Z
+modules:
+  - name: core
+    version: 6.0.0-Beta.8
+    installDate: 2026-02-14T13:00:28.808Z
+    lastUpdated: 2026-02-14T13:00:28.808Z
+    source: built-in
+    npmPackage: null
+    repoUrl: null
+  - name: bmm
+    version: 6.0.0-Beta.8
+    installDate: 2026-02-14T13:00:28.749Z
+    lastUpdated: 2026-02-14T13:00:28.808Z
+    source: built-in
+    npmPackage: null
+    repoUrl: null
+ides:
+  - opencode
