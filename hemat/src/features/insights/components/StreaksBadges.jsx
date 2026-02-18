@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { Card, Typography, Flex, Badge, Progress, Modal, List } from 'antd';
+import { Card, Typography, Flex, Badge, Progress, Modal, List, theme } from 'antd';
 import { TrophyOutlined, FireOutlined, StarOutlined, CheckCircleOutlined, LockOutlined } from '@ant-design/icons';
 
 const { Text, Title } = Typography;
@@ -15,6 +15,7 @@ const BADGES = [
 ];
 
 export function StreaksBadges() {
+  const { token } = theme.useToken();
   const transactions = useSelector(state => state.transactions.items);
   const [showModal, setShowModal] = useState(false);
 
@@ -84,13 +85,13 @@ export function StreaksBadges() {
           <div>
             <Text type="secondary">Streak</Text>
             <div style={{ fontSize: 24, fontWeight: 'bold' }}>
-              <FireOutlined style={{ color: currentStreak > 0 ? '#ff4d4f' : '#ccc' }} /> {currentStreak} days
+              <FireOutlined style={{ color: currentStreak > 0 ? token.colorError : token.colorTextDisabled }} /> {currentStreak} days
             </div>
           </div>
           <div style={{ textAlign: 'right' }}>
             <Text type="secondary">Badges</Text>
             <div style={{ fontSize: 24, fontWeight: 'bold' }}>
-              <TrophyOutlined style={{ color: '#faad14' }} /> {unlockedBadges.length}/{BADGES.length}
+              <TrophyOutlined style={{ color: token.colorWarning }} /> {unlockedBadges.length}/{BADGES.length}
             </div>
           </div>
         </Flex>
@@ -102,7 +103,7 @@ export function StreaksBadges() {
               percent={Math.min(progressToNext, 100)} 
               size="small" 
               showInfo={false}
-              strokeColor="#faad14"
+              strokeColor={token.colorWarning}
             />
           </div>
         )}
@@ -111,7 +112,7 @@ export function StreaksBadges() {
       <Modal
         title={
           <Flex align="center" gap={8}>
-            <TrophyOutlined style={{ color: '#faad14' }} />
+            <TrophyOutlined style={{ color: token.colorWarning }} />
             Badges & Streaks
           </Flex>
         }
@@ -125,13 +126,13 @@ export function StreaksBadges() {
             <div>
               <Text strong>Current Streak</Text>
               <div style={{ fontSize: 20 }}>
-                <FireOutlined style={{ color: '#ff4d4f' }} /> {currentStreak} days
+                <FireOutlined style={{ color: token.colorError }} /> {currentStreak} days
               </div>
             </div>
             <div>
               <Text strong>Total Ratings</Text>
               <div style={{ fontSize: 20 }}>
-                <StarOutlined style={{ color: '#faad14' }} /> {totalRatings}
+                <StarOutlined style={{ color: token.colorWarning }} /> {totalRatings}
               </div>
             </div>
           </Flex>
@@ -146,7 +147,7 @@ export function StreaksBadges() {
                 <Flex align="center" gap={12} style={{ width: '100%' }}>
                   <div style={{ 
                     fontSize: 24, 
-                    color: isUnlocked ? '#faad14' : '#ccc',
+                    color: isUnlocked ? token.colorWarning : token.colorTextDisabled,
                     opacity: isUnlocked ? 1 : 0.5
                   }}>
                     {isUnlocked ? badge.icon : <LockOutlined />}

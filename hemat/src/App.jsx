@@ -1,5 +1,15 @@
-import { ConfigProvider, Layout, Menu, theme as antdTheme } from 'antd';
-import { HomeOutlined, PlusCircleOutlined, WalletOutlined, AppstoreOutlined, SearchOutlined } from '@ant-design/icons';
+import { useState } from 'react';
+import { ConfigProvider, Layout, Menu, Drawer, theme as antdTheme } from 'antd';
+import {
+  HomeOutlined,
+  PlusCircleOutlined,
+  UnorderedListOutlined,
+  WalletOutlined,
+  AppstoreOutlined,
+  BarChartOutlined,
+  UserOutlined,
+  MenuOutlined,
+} from '@ant-design/icons';
 import { BrowserRouter as Router, Route, Switch, Redirect, useHistory, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useLoadData } from './shared/hooks/useLoadData';
@@ -14,8 +24,9 @@ import WalletList from './features/wallets/components/WalletList';
 import CategoryList from './features/categories/components/CategoryList';
 import Insights from './features/insights/components/Insights';
 
-const { Content } = Layout;
+const { Header, Content } = Layout;
 
+// ── Bottom nav: 3 core action tabs ──────────────────────────────────────────
 const BottomNav = ({ current, onNavigate }) => (
   <Menu
     mode="horizontal"
@@ -23,54 +34,135 @@ const BottomNav = ({ current, onNavigate }) => (
     onClick={({ key }) => onNavigate(key)}
     style={{ position: 'fixed', bottom: 0, width: '100%', zIndex: 1000 }}
     items={[
-      { key: '/', icon: <HomeOutlined />, label: 'Home' },
-      { key: '/transactions', icon: <SearchOutlined />, label: 'Transactions' },
-      { key: '/add', icon: <PlusCircleOutlined />, label: 'Add' },
-      { key: '/wallets', icon: <WalletOutlined />, label: 'Wallets' },
-      { key: '/categories', icon: <AppstoreOutlined />, label: 'Categories' },
+      { key: '/',             icon: <HomeOutlined />,          label: 'Home' },
+      { key: '/add',          icon: <PlusCircleOutlined />,    label: 'Add' },
+      { key: '/transactions', icon: <UnorderedListOutlined />, label: 'Transactions' },
     ]}
   />
 );
 
+// ── Secondary nav items shown in the Drawer ──────────────────────────────────
+const DRAWER_ITEMS = [
+  { key: '/wallets',    icon: <WalletOutlined />,   label: 'Wallets' },
+  { key: '/categories', icon: <AppstoreOutlined />, label: 'Categories' },
+  { key: '/insights',   icon: <BarChartOutlined />, label: 'Insights' },
+  { key: '/profile',    icon: <UserOutlined />,     label: 'Profile' },
+];
+
 function AppLayout() {
+  // useToken() reads the fully-computed token values AFTER the algorithm runs.
+  // This means colorBgContainer, colorText, colorBorderSecondary etc. are
+  // all correct for whichever mode (light/dark) is active.
+  const { token } = antdTheme.useToken();
   const history = useHistory();
   const location = useLocation();
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const getCurrentKey = () => {
     const path = location.pathname;
     if (path === '/') return '/';
     if (path.startsWith('/transactions')) return '/transactions';
-    if (path.startsWith('/wallets')) return '/wallets';
-    if (path.startsWith('/categories')) return '/categories';
-    if (path.startsWith('/insights')) return '/insights';
     if (path.startsWith('/add')) return '/add';
     return '/';
   };
 
-  const handleNavigate = (key) => {
+  const handleBottomNav = (key) => {
     history.push(key);
   };
 
+  const handleDrawerNav = ({ key }) => {
+    history.push(key);
+    setDrawerOpen(false);
+  };
+
+  // Feed the algorithm-computed container background back into ConfigProvider
+  // as a component-level override for Layout.Header and the Menu inside it.
+  // This is the correct pattern: derive from token (post-algorithm), not hardcode.
+  const headerOverride = {
+    Layout: { headerBg: token.colorBgContainer },
+    Menu:   { colorItemBg: token.colorBgContainer },
+  };
+
   return (
-    <Layout style={{ minHeight: '100vh', paddingBottom: 60 }}>
-      {/* Theme toggle — fixed top-right, above bottom nav and notifications */}
-      <div style={{ position: 'fixed', top: 12, right: 16, zIndex: 1001 }}>
-        <ThemeToggle />
-      </div>
-      <Content style={{ padding: '0', marginTop: 24 }}>
-        <Switch>
-          <Route exact path="/" component={Dashboard} />
-          <Route exact path="/transactions" component={TransactionList} />
-          <Route path="/transactions/:id" component={TransactionDetail} />
-          <Route path="/add" component={AddTransaction} />
-          <Route path="/wallets" component={WalletList} />
-          <Route path="/categories" component={CategoryList} />
-          <Route path="/insights" component={Insights} />
-          <Redirect to="/" />
-        </Switch>
-      </Content>
-      <BottomNav current={getCurrentKey()} onNavigate={handleNavigate} />
-    </Layout>
+    // Inner ConfigProvider applies header-specific component overrides only,
+    // using live token values so it works correctly in both light and dark mode.
+    <ConfigProvider theme={{ components: headerOverride }}>
+      <Layout style={{ minHeight: '100vh', paddingBottom: 60 }}>
+
+        {/* ── Fixed top header ───────────────────────────────────────────── */}
+        <Header
+          style={{
+            position: 'fixed',
+            top: 0,
+            width: '100%',
+            zIndex: 1002,
+            height: 48,
+            lineHeight: '48px',
+            padding: '0 16px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderBottom: `1px solid ${token.colorBorderSecondary}`,
+          }}
+        >
+          {/* App name — inherits colorText from algorithm */}
+          <span style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.5px', color: token.colorText }}>
+            hemat
+          </span>
+
+          {/* Right controls: theme toggle + menu */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <ThemeToggle />
+            <Menu
+              mode="horizontal"
+              selectable={false}
+              style={{ border: 'none', minWidth: 0, lineHeight: '46px' }}
+              items={[
+                {
+                  key: 'menu',
+                  icon: <MenuOutlined style={{ fontSize: 18 }} />,
+                  onClick: () => setDrawerOpen(true),
+                },
+              ]}
+            />
+          </div>
+        </Header>
+
+        {/* ── Page content ─────────────────────────────────────────────────── */}
+        <Content style={{ padding: '0', marginTop: 48 }}>
+          <Switch>
+            <Route exact path="/" component={Dashboard} />
+            <Route exact path="/transactions" component={TransactionList} />
+            <Route path="/transactions/:id" component={TransactionDetail} />
+            <Route path="/add" component={AddTransaction} />
+            <Route path="/wallets" component={WalletList} />
+            <Route path="/categories" component={CategoryList} />
+            <Route path="/insights" component={Insights} />
+            <Redirect to="/" />
+          </Switch>
+        </Content>
+
+        {/* ── Fixed bottom nav ─────────────────────────────────────────────── */}
+        <BottomNav current={getCurrentKey()} onNavigate={handleBottomNav} />
+
+        {/* ── Secondary navigation Drawer ──────────────────────────────────── */}
+        <Drawer
+          title="Menu"
+          placement="right"
+          onClose={() => setDrawerOpen(false)}
+          open={drawerOpen}
+          width={240}
+        >
+          <Menu
+            mode="inline"
+            onClick={handleDrawerNav}
+            style={{ border: 'none' }}
+            items={DRAWER_ITEMS}
+          />
+        </Drawer>
+
+      </Layout>
+    </ConfigProvider>
   );
 }
 

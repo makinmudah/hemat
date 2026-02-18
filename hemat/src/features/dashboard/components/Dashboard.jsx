@@ -1,11 +1,12 @@
 import { useSelector } from 'react-redux';
 import { useHistory } from 'react-router-dom';
-import { Card, Row, Col, Statistic, Typography, Flex, Progress } from 'antd';
+import { Card, Row, Col, Statistic, Typography, Flex, Progress, theme } from 'antd';
 import { WalletOutlined, ArrowUpOutlined, ArrowDownOutlined, RightOutlined } from '@ant-design/icons';
 
 const { Text } = Typography;
 
 export function Dashboard() {
+  const { token } = theme.useToken();
   const history = useHistory();
   const transactions = useSelector(state => state.transactions.items);
   const wallets = useSelector(state => state.wallets.items);
@@ -80,7 +81,7 @@ export function Dashboard() {
               title="Income This Month"
               value={income}
               precision={0}
-              prefix={<ArrowUpOutlined style={{ color: '#52c41a' }} />}
+              prefix={<ArrowUpOutlined style={{ color: token.colorSuccess }} />}
               formatter={(value) => formatCurrency(value)}
             />
           </Card>
@@ -91,7 +92,7 @@ export function Dashboard() {
               title="Expense This Month"
               value={expense}
               precision={0}
-              prefix={<ArrowDownOutlined style={{ color: '#ff4d4f' }} />}
+              prefix={<ArrowDownOutlined style={{ color: token.colorError }} />}
               formatter={(value) => formatCurrency(value)}
             />
           </Card>
@@ -114,7 +115,7 @@ export function Dashboard() {
             const isOverBudget = budget > 0 && item.spent > budget;
 
             return (
-              <Flex key={item.id} vertical style={{ padding: '8px 0', borderBottom: '1px solid #f0f0f0' }}>
+              <Flex key={item.id} vertical style={{ padding: '8px 0', borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
                 <Flex justify="space-between" align="center">
                   <Text>{item.name}</Text>
                   <Text type={isOverBudget ? 'danger' : 'secondary'}>
@@ -149,7 +150,7 @@ export function Dashboard() {
                   <br />
                   <Text type="secondary">{item.date}</Text>
                 </div>
-                <Text style={{ color: isIncome ? '#52c41a' : '#ff4d4f' }}>
+                <Text style={{ color: isIncome ? token.colorSuccess : token.colorError }}>
                   {isIncome ? '+' : '-'}{formatCurrency(Math.abs(item.amount))}
                 </Text>
               </Flex>

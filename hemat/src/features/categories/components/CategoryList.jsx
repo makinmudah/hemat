@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Card, Typography, Flex, Progress, Tag, Button, Modal, Form, Input, Select, message } from 'antd';
+import { Card, Typography, Flex, Progress, Tag, Button, Modal, Form, Input, Select, message, theme } from 'antd';
 import { useHistory } from 'react-router-dom';
 import { PlusOutlined, EditOutlined, DeleteOutlined, InboxOutlined } from '@ant-design/icons';
 import { addCategory, updateCategory, deleteCategory } from '@/store/slices/categoriesSlice';
@@ -9,6 +9,7 @@ import { db } from '@/shared/services/db';
 const { Text } = Typography;
 
 export function CategoryList() {
+  const { token } = theme.useToken();
   const history = useHistory();
   const dispatch = useDispatch();
   const categories = useSelector(state => state.categories.items);
@@ -143,7 +144,7 @@ export function CategoryList() {
                 key={item.id} 
                 justify="space-between" 
                 align="flex-start"
-                style={{ padding: '12px 0', borderBottom: '1px solid #f0f0f0' }}
+                style={{ padding: '12px 0', borderBottom: `1px solid ${token.colorBorderSecondary}` }}
               >
                 <div style={{ flex: 1, cursor: 'pointer' }} onClick={() => history.push(`/categories/${item.id}`)}>
                   <Flex justify="space-between" align="center">
@@ -205,7 +206,7 @@ export function CategoryList() {
                 key={item.id} 
                 justify="space-between" 
                 align="center"
-                style={{ padding: '12px 0', borderBottom: '1px solid #f0f0f0' }}
+                style={{ padding: '12px 0', borderBottom: `1px solid ${token.colorBorderSecondary}` }}
               >
                 <div 
                   style={{ flex: 1, cursor: 'pointer' }} 

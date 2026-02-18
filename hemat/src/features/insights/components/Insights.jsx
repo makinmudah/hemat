@@ -1,11 +1,12 @@
 import { useSelector } from 'react-redux';
-import { Card, Typography, Flex, Progress, Row, Col, Statistic } from 'antd';
-import { PieChartOutlined, RiseOutlined, FallOutlined } from '@ant-design/icons';
+import { Card, Typography, Flex, Progress, Row, Col, Statistic, theme } from 'antd';
+import { RiseOutlined, FallOutlined } from '@ant-design/icons';
 import StreaksBadges from './StreaksBadges';
 
 const { Text, Title } = Typography;
 
 export function Insights() {
+  const { token } = theme.useToken();
   const transactions = useSelector(state => state.transactions.items);
   const categories = useSelector(state => state.categories.items);
   const wallets = useSelector(state => state.wallets.items);
@@ -78,7 +79,7 @@ export function Insights() {
               title="Total Income"
               value={totalIncome}
               precision={0}
-              prefix={<RiseOutlined style={{ color: '#52c41a' }} />}
+              prefix={<RiseOutlined style={{ color: token.colorSuccess }} />}
               formatter={(value) => formatCurrency(value)}
             />
           </Card>
@@ -92,7 +93,7 @@ export function Insights() {
               title="Total Expense"
               value={totalExpense}
               precision={0}
-              prefix={<FallOutlined style={{ color: '#ff4d4f' }} />}
+              prefix={<FallOutlined style={{ color: token.colorError }} />}
               formatter={(value) => formatCurrency(value)}
             />
           </Card>
@@ -115,7 +116,7 @@ export function Insights() {
         ) : (
           <>
             {topSpending.map((item) => (
-              <Flex key={item.id} vertical style={{ padding: '12px 0', borderBottom: '1px solid #f0f0f0' }}>
+              <Flex key={item.id} vertical style={{ padding: '12px 0', borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
                 <Flex justify="space-between" align="center">
                   <Text strong>{item.name}</Text>
                   <Text>{formatCurrency(item.spent)} ({item.percentage.toFixed(1)}%)</Text>
@@ -146,7 +147,7 @@ export function Insights() {
             const isOverBudget = spent > category.budget;
 
             return (
-              <Flex key={category.id} vertical style={{ padding: '12px 0', borderBottom: '1px solid #f0f0f0' }}>
+              <Flex key={category.id} vertical style={{ padding: '12px 0', borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
                 <Flex justify="space-between" align="center">
                   <Text strong>{category.name}</Text>
                   <Text type={isOverBudget ? 'danger' : 'secondary'}>

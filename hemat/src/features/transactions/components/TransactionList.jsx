@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Card, Input, Select, Typography, Rate, Flex } from 'antd';
+import { Card, Input, Select, Typography, Rate, Flex, theme } from 'antd';
 import { useHistory } from 'react-router-dom';
 import { updateTransaction } from '@/store/slices/transactionsSlice';
 import { db } from '@/shared/services/db';
@@ -10,6 +10,7 @@ const { Option } = Select;
 const { Text } = Typography;
 
 export function TransactionList() {
+  const { token } = theme.useToken();
   const history = useHistory();
   const dispatch = useDispatch();
   const transactions = useSelector(state => state.transactions.items);
@@ -149,7 +150,7 @@ export function TransactionList() {
                     />
                   </div>
                 </div>
-                <Text strong style={{ color: isIncome ? '#52c41a' : '#ff4d4f', fontSize: 16 }}>
+                <Text strong style={{ color: isIncome ? token.colorSuccess : token.colorError, fontSize: 16 }}>
                   {isIncome ? '+' : '-'}{formatCurrency(Math.abs(item.amount))}
                 </Text>
               </Flex>

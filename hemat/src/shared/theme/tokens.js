@@ -1,11 +1,14 @@
 /**
  * Hemat Design System — Ant Design Theme Tokens
  *
- * Single source of truth for all global Ant Design theme overrides.
+ * Single source of truth for brand-level token overrides.
  * Applied via <ConfigProvider theme={{ token: themeTokens }}> in App.jsx.
  *
- * Do NOT add component-level overrides here (use theme.components in App.jsx if needed).
- * Do NOT duplicate these values in individual component files.
+ * CRITICAL: Do NOT put background or text color tokens here.
+ * Those are owned by the algorithm (defaultAlgorithm / darkAlgorithm) and
+ * must not be overridden — otherwise dark mode won't work.
+ *
+ * Safe to put here: brand colors, radii, typography, motion speeds.
  *
  * @see https://ant.design/docs/react/customize-theme
  */
@@ -14,32 +17,27 @@
 export const themeTokens = {
   /**
    * Primary brand color — teal-600.
-   * Chosen for its association with financial trust, health, and savings.
    * Drives: primary buttons, links, active states, focus rings, progress bars.
    */
   colorPrimary: '#0d9488',
 
   /**
-   * Success color — slightly warmer green to complement the teal primary.
-   * Used for: income amounts, positive balances, success notifications.
+   * Success color — used for income amounts, positive balances.
    */
   colorSuccess: '#16a34a',
 
   /**
-   * Warning color — amber.
-   * Used for: budget warnings (75–90%), caution states.
+   * Warning color — used for budget warnings (75–90%).
    */
   colorWarning: '#d97706',
 
   /**
-   * Error color — rose-red.
-   * Used for: budget exceeded alerts, destructive actions, expense amounts.
+   * Error color — used for budget exceeded, expense amounts, destructive actions.
    */
   colorError: '#e11d48',
 
   /**
    * Border radius — applied to all cards, buttons, inputs, modals.
-   * 8px gives a modern rounded look without being too circular.
    */
   borderRadius: 8,
 
@@ -49,38 +47,28 @@ export const themeTokens = {
   borderRadiusLG: 12,
 
   /**
-   * Base font size — 14px is the Ant Design default; kept here explicitly
-   * so it can be changed in one place if needed.
+   * Base font size.
    */
   fontSize: 14,
 
   /**
-   * Font size for large text (headings inside cards, stat numbers).
+   * Font size for large text.
    */
   fontSizeLG: 16,
 
   /**
    * Font family — Inter for a modern, legible fintech feel.
-   * Falls back to system-ui for performance on devices without Inter.
    */
   fontFamily: "'Inter', 'system-ui', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
 
   /**
-   * Base background color for the app shell / page background.
-   * Light neutral gray — avoids the harsh white-page look.
-   */
-  colorBgLayout: '#f5f5f5',
-
-  /**
-   * Card and container background.
-   */
-  colorBgContainer: '#ffffff',
-
-  /**
-   * Motion speed — slightly faster than Ant Design default for a snappier feel.
+   * Motion speed — slightly faster than Ant Design default.
    */
   motionDurationMid: '0.15s',
   motionDurationSlow: '0.25s',
+
+  // NOTE: colorBgLayout, colorBgContainer, colorBgHeader are intentionally
+  // NOT set here — they must be controlled by the algorithm so dark mode works.
 };
 
 export default themeTokens;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Form, Input, Button, Card, Typography, Modal, message, Tag, Flex } from 'antd';
+import { Form, Input, Button, Card, Typography, Modal, message, Tag, Flex, theme } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, InboxOutlined } from '@ant-design/icons';
 import { addWallet, updateWallet, deleteWallet } from '@/store/slices/walletsSlice';
 import { db } from '@/shared/services/db';
@@ -9,6 +9,7 @@ import WalletTransfer from './WalletTransfer';
 const { Text } = Typography;
 
 export function WalletList() {
+  const { token } = theme.useToken();
   const dispatch = useDispatch();
   const wallets = useSelector(state => state.wallets.items);
   const transactions = useSelector(state => state.transactions.items);
@@ -123,7 +124,7 @@ export function WalletList() {
           activeWallets.map((item) => {
             const txCount = getTransactionCount(item.id);
             return (
-              <Flex key={item.id} justify="space-between" align="center" style={{ padding: '12px 0', borderBottom: '1px solid #f0f0f0' }}>
+              <Flex key={item.id} justify="space-between" align="center" style={{ padding: '12px 0', borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
                 <div>
                   <Text strong>{item.name}</Text>
                   <br />

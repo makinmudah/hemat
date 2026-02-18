@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useParams, useHistory } from 'react-router-dom';
-import { Card, Button, Rate, message, Modal, Typography, Row, Col } from 'antd';
+import { Card, Button, Rate, message, Modal, Typography, Row, Col, theme } from 'antd';
 import { EditOutlined, DeleteOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import { deleteTransaction } from '@/store/slices/transactionsSlice';
 import { updateTransaction } from '@/store/slices/transactionsSlice';
@@ -10,6 +10,7 @@ import { db } from '@/shared/services/db';
 const { Text } = Typography;
 
 export function TransactionDetail() {
+  const { token } = theme.useToken();
   const { id } = useParams();
   const history = useHistory();
   const dispatch = useDispatch();
@@ -96,7 +97,7 @@ export function TransactionDetail() {
         <Row gutter={[16, 16]}>
           <Col span={24}>
             <Text type="secondary">Amount</Text>
-            <div style={{ fontSize: 24, fontWeight: 'bold', color: isIncome ? '#52c41a' : '#ff4d4f' }}>
+            <div style={{ fontSize: 24, fontWeight: 'bold', color: isIncome ? token.colorSuccess : token.colorError }}>
               {isIncome ? '+' : '-'}{formatCurrency(Math.abs(transaction.amount))}
             </div>
           </Col>
