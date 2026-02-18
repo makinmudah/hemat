@@ -59,8 +59,58 @@ h1, h2, h3, h4, h5, h6 {
   min-height: 44px;
 }
 
-/* Ensure bottom nav items are tall enough to tap comfortably */
-.bottom-nav .ant-menu-item {
-  height: 48px;
-  line-height: 48px;
+/* ── Responsive Navigation ───────────────────────────────────────────────────
+ * Desktop: sidebar + centered content container
+ * Mobile: bottom nav with centered tabs
+ */
+
+/* Desktop centered content container */
+@media (min-width: 768px) {
+  .desktop-content-container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  /* Prevent horizontal scroll when sidebar + content exceeds viewport */
+  .app-content-with-sider {
+    min-width: 0;
+    overflow-x: hidden;
+  }
+}
+
+/* Mobile bottom nav with centered items */
+.bottom-nav-centered {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Focus styles for mobile bottom nav buttons */
+.bottom-nav-centered button:focus,
+.bottom-nav-centered button:focus-visible {
+  outline: 2px solid var(--ant-color-primary);
+  outline-offset: 2px;
+}
+
+/* Desktop sidebar styles */
+@media (min-width: 768px) {
+  .app-sider {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    z-index: 100;
+  }
+  /* Smooth content transition when sidebar collapses */
+  .app-content-with-sider {
+    transition: margin-left 0.2s ease;
+  }
+}
+
+/* Mobile: increase bottom padding to account for bottom nav */
+@media (max-width: 767px) {
+  .app-content-mobile {
+    padding-bottom: 70px;
+  }
 }

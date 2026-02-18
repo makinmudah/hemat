@@ -3,6 +3,7 @@ import { ConfigProvider, Layout, Menu, Drawer, Badge, Button, theme as antdTheme
 import {
   HomeOutlined,
   PlusCircleOutlined,
+  PlusOutlined,
   UnorderedListOutlined,
   WalletOutlined,
   AppstoreOutlined,
@@ -16,6 +17,7 @@ import { useSelector } from 'react-redux';
 import { useLoadData } from './shared/hooks/useLoadData';
 import { useBudgetAlerts } from './shared/hooks/useBudgetAlerts';
 import { useStreakReminder } from './shared/hooks/useStreakReminder';
+import { useResponsive } from './shared/hooks/useResponsive';
 import { themeTokens } from './shared/theme/tokens';
 import ThemeToggle from './shared/components/ThemeToggle';
 import Dashboard from './features/dashboard/components/Dashboard';
@@ -28,40 +30,33 @@ import Insights from './features/insights/components/Insights';
 import Profile from './features/profile/components/Profile';
 import NotificationCenter from './features/notifications/components/NotificationCenter';
 
-const { Header, Content } = Layout;
+const { Header, Content, Sider } = Layout;
 
-// ── Bottom nav: 3 core action tabs ──────────────────────────────────────────
-const BottomNav = ({ current, onNavigate }) => (
-  <Menu
-    mode="horizontal"
-    selectedKeys={[current]}
-    onClick={({ key }) => onNavigate(key)}
-    className="bottom-nav"
-    style={{ position: 'fixed', bottom: 0, width: '100%', zIndex: 1000, height: 52 }}
-    items={[
-      { key: '/',             icon: <HomeOutlined />,          label: 'Home' },
-      { key: '/add',          icon: <PlusCircleOutlined />,    label: 'Add' },
-      { key: '/transactions', icon: <UnorderedListOutlined />, label: 'Transactions' },
-    ]}
-  />
-);
-
-// ── Secondary nav items shown in the Drawer ──────────────────────────────────
-const DRAWER_ITEMS = [
-  { key: '/wallets',    icon: <WalletOutlined />,   label: 'Wallets' },
+// ── All navigation items (merged for desktop sidebar) ──────────────────────────
+const ALL_NAV_ITEMS = [
+  { key: '/', icon: <HomeOutlined />, label: 'Home' },
+  { key: '/add', icon: <PlusCircleOutlined />, label: 'Add' },
+  { key: '/transactions', icon: <UnorderedListOutlined />, label: 'Transactions' },
+  { key: '/wallets', icon: <WalletOutlined />, label: 'Wallets' },
   { key: '/categories', icon: <AppstoreOutlined />, label: 'Categories' },
-  { key: '/insights',   icon: <BarChartOutlined />, label: 'Insights' },
-  { key: '/profile',    icon: <UserOutlined />,     label: 'Profile' },
+  { key: '/insights', icon: <BarChartOutlined />, label: 'Insights' },
+  { key: '/profile', icon: <UserOutlined />, label: 'Profile' },
 ];
 
-function AppLayout() {
-  // useToken() reads the fully-computed token values AFTER the algorithm runs.
-  // This means colorBgContainer, colorText, colorBorderSecondary etc. are
-  // all correct for whichever mode (light/dark) is active.
+// ── Secondary nav items for mobile drawer ──────────────────────────────────────
+const DRAWER_ITEMS = [
+  { key: '/wallets', icon: <WalletOutlined />, label: 'Wallets' },
+  { key: '/categories', icon: <AppstoreOutlined />, label: 'Categories' },
+  { key: '/insights', icon: <BarChartOutlined />, label: 'Insights' },
+  { key: '/profile', icon: <UserOutlined />, label: 'Profile' },
+];
+
+// ── Desktop Layout: Sidebar + Centered Content ─────────────────────────────────
+function DesktopLayout() {
   const { token } = antdTheme.useToken();
   const history = useHistory();
   const location = useLocation();
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [notificationDrawerOpen, setNotificationDrawerOpen] = useState(false);
   const unreadCount = useSelector(state => state.notifications.unreadCount);
 
@@ -70,56 +65,154 @@ function AppLayout() {
     if (path === '/') return '/';
     if (path.startsWith('/transactions')) return '/transactions';
     if (path.startsWith('/add')) return '/add';
+    if (path.startsWith('/wallets')) return '/wallets';
+    if (path.startsWith('/categories')) return '/categories';
+    if (path.startsWith('/insights')) return '/insights';
+    if (path.startsWith('/profile')) return '/profile';
     return '/';
   };
 
-  const handleBottomNav = (key) => {
-    history.push(key);
-  };
+  return (
+    <Layout style={{ minHeight: '100vh' }}>
+      <Sider
+        collapsible
+        collapsed={collapsed}
+        onCollapse={setCollapsed}
+        collapsedWidth={80}
+        width={200}
+        theme="light"
+        className="app-sider"
+        style={{
+          background: token.colorBgContainer,
+          borderRight: `1px solid ${token.colorBorderSecondary}`,
+        }}
+      >
+        {/* Flex container for sidebar content */}
+        <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
+          {/* App branding */}
+          <div style={{
+            height: 48,
+            flexShrink: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: collapsed ? 'center' : 'flex-start',
+            padding: collapsed ? 0 : '0 16px',
+            borderBottom: `1px solid ${token.colorBorderSecondary}`,
+          }}>
+            <span style={{ fontSize: 20, fontWeight: 700, color: token.colorText, whiteSpace: 'nowrap' }}>
+              {collapsed ? 'H' : 'hemat'}
+            </span>
+          </div>
 
-  const handleDrawerNav = ({ key }) => {
-    history.push(key);
-    setDrawerOpen(false);
-  };
+          {/* Navigation Menu */}
+          <Menu
+            mode="inline"
+            selectedKeys={[getCurrentKey()]}
+            onClick={({ key }) => history.push(key)}
+            style={{ border: 'none', marginTop: 8 }}
+            items={ALL_NAV_ITEMS}
+          />
 
-  // Feed the algorithm-computed container background back into ConfigProvider
-  // as a component-level override for Layout.Header and the Menu inside it.
-  // This is the correct pattern: derive from token (post-algorithm), not hardcode.
+          {/* Spacer to push bottom controls down */}
+          <div style={{ flex: 1 }} />
+
+          {/* Bottom controls: notification bell + theme toggle */}
+          <div style={{
+            flexShrink: 0,
+            padding: '8px 0',
+            marginBottom: 4,
+            borderTop: `1px solid ${token.colorBorderSecondary}`,
+            display: 'flex',
+            justifyContent: collapsed ? 'center' : 'flex-start',
+            gap: collapsed ? 0 : 8,
+            paddingLeft: collapsed ? 0 : 16,
+          }}>
+            <Badge count={unreadCount} size="small" offset={[-2, 2]}>
+              <Button
+                type="text"
+                icon={<BellOutlined style={{ fontSize: 18 }} />}
+                onClick={() => setNotificationDrawerOpen(true)}
+                style={{ minWidth: 44, minHeight: 44 }}
+                aria-label="Notifications"
+              />
+            </Badge>
+            {!collapsed && <ThemeToggle />}
+          </div>
+        </div>
+      </Sider>
+
+      {/* Content */}
+      <Content
+        className="app-content-with-sider"
+        style={{ marginLeft: collapsed ? 80 : 200, minHeight: '100vh' }}
+      >
+        <div className="desktop-content-container">
+          <div key={location.pathname} className="page-enter">
+            <Switch>
+              <Route exact path="/" component={Dashboard} />
+              <Route exact path="/transactions" component={TransactionList} />
+              <Route path="/transactions/:id" component={TransactionDetail} />
+              <Route path="/add" component={AddTransaction} />
+              <Route path="/wallets" component={WalletList} />
+              <Route path="/categories" component={CategoryList} />
+              <Route path="/insights" component={Insights} />
+              <Route path="/profile" component={Profile} />
+              <Redirect to="/" />
+            </Switch>
+          </div>
+        </div>
+      </Content>
+
+      {/* Notification Center */}
+      <NotificationCenter
+        open={notificationDrawerOpen}
+        onClose={() => setNotificationDrawerOpen(false)}
+      />
+    </Layout>
+  );
+}
+
+// ── Mobile Layout: Header + Bottom Nav + FAB ────────────────────────────────────
+function MobileLayout() {
+  const { token } = antdTheme.useToken();
+  const history = useHistory();
+  const location = useLocation();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [notificationDrawerOpen, setNotificationDrawerOpen] = useState(false);
+  const unreadCount = useSelector(state => state.notifications.unreadCount);
+
+  // Active state logic: Home on /, Transactions on /transactions/*
+  const isHomeActive = location.pathname === '/';
+  const isTransactionsActive = location.pathname.startsWith('/transactions');
+
   const headerOverride = {
     Layout: { headerBg: token.colorBgContainer },
-    Menu:   { colorItemBg: token.colorBgContainer },
+    Menu: { colorItemBg: token.colorBgContainer },
   };
 
   return (
-    // Inner ConfigProvider applies header-specific component overrides only,
-    // using live token values so it works correctly in both light and dark mode.
     <ConfigProvider theme={{ components: headerOverride }}>
-      <Layout style={{ minHeight: '100vh', paddingBottom: 60 }}>
+      <Layout style={{ minHeight: '100vh' }}>
 
-        {/* ── Fixed top header ───────────────────────────────────────────── */}
-        <Header
-          style={{
-            position: 'fixed',
-            top: 0,
-            width: '100%',
-            zIndex: 1002,
-            height: 48,
-            lineHeight: '48px',
-            padding: '0 16px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            borderBottom: `1px solid ${token.colorBorderSecondary}`,
-          }}
-        >
-          {/* App name — inherits colorText from algorithm */}
+        {/* Header */}
+        <Header style={{
+          position: 'fixed',
+          top: 0,
+          width: '100%',
+          zIndex: 1002,
+          height: 48,
+          lineHeight: '48px',
+          padding: '0 16px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBottom: `1px solid ${token.colorBorderSecondary}`,
+        }}>
           <span style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.5px', color: token.colorText }}>
             hemat
           </span>
 
-          {/* Right controls: notification bell + theme toggle + menu — all ≥ 44px tap target */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            {/* Notification bell with badge */}
             <Badge count={unreadCount} size="small" offset={[-2, 2]}>
               <Button
                 type="text"
@@ -133,21 +226,18 @@ function AppLayout() {
               mode="horizontal"
               selectable={false}
               style={{ border: 'none', minWidth: 44, lineHeight: '46px' }}
-              items={[
-                {
-                  key: 'menu',
-                  icon: <MenuOutlined style={{ fontSize: 18 }} />,
-                  onClick: () => setDrawerOpen(true),
-                  style: { minWidth: 44, minHeight: 44 },
-                },
-              ]}
+              items={[{
+                key: 'menu',
+                icon: <MenuOutlined style={{ fontSize: 18 }} />,
+                onClick: () => setDrawerOpen(true),
+                style: { minWidth: 44, minHeight: 44 },
+              }]}
             />
           </div>
         </Header>
 
-        {/* ── Page content ─────────────────────────────────────────────────── */}
-        <Content style={{ padding: '0', marginTop: 48 }}>
-          {/* Key on pathname triggers re-mount → CSS fade-in animation fires */}
+        {/* Content */}
+        <Content style={{ padding: '0', marginTop: 48 }} className="app-content-mobile">
           <div key={location.pathname} className="page-enter">
             <Switch>
               <Route exact path="/" component={Dashboard} />
@@ -163,10 +253,45 @@ function AppLayout() {
           </div>
         </Content>
 
-        {/* ── Fixed bottom nav ─────────────────────────────────────────────── */}
-        <BottomNav current={getCurrentKey()} onNavigate={handleBottomNav} />
+        {/* Bottom Nav with centered tabs */}
+        <nav
+          role="navigation"
+          aria-label="Main navigation"
+          className="bottom-nav-centered"
+          style={{
+            position: 'fixed',
+            bottom: 0,
+            width: '100%',
+            background: token.colorBgContainer,
+            borderTop: `1px solid ${token.colorBorderSecondary}`,
+            padding: '8px 0',
+            zIndex: 1000,
+          }}
+        >
+          <Button
+            type="text"
+            icon={<HomeOutlined style={{ fontSize: 22 }} />}
+            style={{ color: isHomeActive ? token.colorPrimary : token.colorText }}
+            onClick={() => history.push('/')}
+            aria-label="Home"
+          />
+          <Button
+            type="primary"
+            icon={<PlusOutlined style={{ fontSize: 24 }} />}
+            aria-label="Add transaction"
+            onClick={() => history.push('/add')}
+            style={{ borderRadius: '50%', width: 56, height: 56, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+          />
+          <Button
+            type="text"
+            icon={<UnorderedListOutlined style={{ fontSize: 22 }} />}
+            style={{ color: isTransactionsActive ? token.colorPrimary : token.colorText }}
+            onClick={() => history.push('/transactions')}
+            aria-label="Transactions"
+          />
+        </nav>
 
-        {/* ── Secondary navigation Drawer ──────────────────────────────────── */}
+        {/* Hamburger drawer for secondary nav */}
         <Drawer
           title="Menu"
           placement="right"
@@ -176,13 +301,13 @@ function AppLayout() {
         >
           <Menu
             mode="inline"
-            onClick={handleDrawerNav}
+            onClick={({ key }) => { history.push(key); setDrawerOpen(false); }}
             style={{ border: 'none' }}
             items={DRAWER_ITEMS}
           />
         </Drawer>
 
-        {/* ── Notification center Drawer ───────────────────────────────────── */}
+        {/* Notification Center */}
         <NotificationCenter
           open={notificationDrawerOpen}
           onClose={() => setNotificationDrawerOpen(false)}
@@ -193,6 +318,18 @@ function AppLayout() {
   );
 }
 
+// ── App Layout: Conditional rendering based on breakpoint ────────────────────────
+function AppLayout() {
+  const { isDesktop } = useResponsive();
+  
+  if (isDesktop) {
+    return <DesktopLayout />;
+  }
+  
+  return <MobileLayout />;
+}
+
+// ── App: Root component with theme provider ─────────────────────────────────────
 function App() {
   useLoadData();
   useBudgetAlerts();
