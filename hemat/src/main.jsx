@@ -7,7 +7,20 @@ import { seedDatabase } from './shared/services/seedData'
 import './index.css'
 import App from './App.jsx'
 
-seedDatabase(db);
+// Register service worker for PWA
+import { registerSW } from 'virtual:pwa-register'
+
+const updateSW = registerSW({
+  onOfflineReady() {
+    console.log('hemat is ready to work offline')
+  },
+  onNeedRefresh() {
+    // Auto-update: immediately update when new content available
+    updateSW(true)
+  },
+})
+
+seedDatabase(db)
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
