@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Form, Input, Select, Button, Card, Radio, message } from 'antd';
+import { Form, Input, Select, Button, Card, Radio, message, Divider } from 'antd';
 import { useHistory } from 'react-router-dom';
-import { addTransaction } from '../../../store/slices/transactionsSlice';
-import { db } from '../../../shared/services/db';
+import { addTransaction } from '@/store/slices/transactionsSlice';
+import { db } from '@/shared/services/db';
+import ReceiptCapture from './ReceiptCapture';
 
 const { Option } = Select;
 
@@ -38,7 +39,11 @@ export function AddTransaction() {
 
   return (
     <div style={{ padding: '0 16px' }}>
-      <Card title="Add Transaction">
+      <Card title="Add Transaction" style={{ marginBottom: 16 }}>
+        <ReceiptCapture />
+      </Card>
+
+      <Card title="Manual Entry">
         <Form
           form={form}
           layout="vertical"

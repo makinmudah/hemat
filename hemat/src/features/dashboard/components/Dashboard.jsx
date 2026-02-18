@@ -1,15 +1,18 @@
 import { useSelector } from 'react-redux';
-import { Card, Row, Col, Statistic, Typography, Flex, Divider } from 'antd';
-import { WalletOutlined, ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons';
+import { useHistory } from 'react-router-dom';
+import { Card, Row, Col, Statistic, Typography, Flex, Progress } from 'antd';
+import { WalletOutlined, ArrowUpOutlined, ArrowDownOutlined, RightOutlined } from '@ant-design/icons';
 
 const { Text } = Typography;
 
 export function Dashboard() {
+  const history = useHistory();
   const transactions = useSelector(state => state.transactions.items);
   const wallets = useSelector(state => state.wallets.items);
   const categories = useSelector(state => state.categories.items);
 
-  const totalBalance = wallets.reduce((sum, wallet) => sum + wallet.balance, 0);
+  const activeWallets = wallets.filter(w => !w.archived);
+  const totalBalance = activeWallets.reduce((sum, wallet) => sum + wallet.balance, 0);
 
   const getCategoryType = (categoryId) => {
     const category = categories.find(c => c.id === categoryId);
@@ -33,6 +36,18 @@ export function Dashboard() {
   const recentTransactions = [...transactions]
     .sort((a, b) => new Date(b.date) - new Date(a.date))
     .slice(0, 5);
+
+  const categorySpending = categories
+    .filter(c => c.type === 'expense')
+    .map(category => {
+      const spent = transactions
+        .filter(t => t.categoryId === category.id)
+        .reduce((sum, t) => sum + Math.abs(t.amount), 0);
+      return { ...category, spent };
+    })
+    .filter(c => c.spent > 0)
+    .sort((a, b) => b.spent - a.spent)
+    .slice(0, 3);
 
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('id-ID', {
@@ -82,6 +97,44 @@ export function Dashboard() {
           </Card>
         </Col>
       </Row>
+
+      <Card 
+        title="Top Spending Categories" 
+        style={{ marginTop: 16 }}
+        hoverable
+        onClick={() => history.push('/insights')}
+        extra={<RightOutlined />}
+      >
+        {categorySpending.length === 0 ? (
+          <Text type="secondary">No spending data yet</Text>
+        ) : (
+          categorySpending.map((item) => {
+            const budget = item.budget || 0;
+            const percentage = budget > 0 ? Math.min((item.spent / budget) * 100, 100) : 0;
+            const isOverBudget = budget > 0 && item.spent > budget;
+
+            return (
+              <Flex key={item.id} vertical style={{ padding: '8px 0', borderBottom: '1px solid #f0f0f0' }}>
+                <Flex justify="space-between" align="center">
+                  <Text>{item.name}</Text>
+                  <Text type={isOverBudget ? 'danger' : 'secondary'}>
+                    {formatCurrency(item.spent)}
+                    {budget > 0 && ` / ${formatCurrency(budget)}`}
+                  </Text>
+                </Flex>
+                {budget > 0 && (
+                  <Progress 
+                    percent={percentage} 
+                    size="small" 
+                    status={isOverBudget ? 'exception' : 'normal'}
+                    style={{ marginTop: 4 }}
+                  />
+                )}
+              </Flex>
+            );
+          })
+        )}
+      </Card>
 
       <Card title="Recent Transactions" style={{ marginTop: 16 }}>
         {recentTransactions.length === 0 ? (

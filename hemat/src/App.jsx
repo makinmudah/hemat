@@ -1,5 +1,5 @@
 import { Layout, Menu } from 'antd';
-import { HomeOutlined, PlusCircleOutlined, WalletOutlined, AppstoreOutlined, SearchOutlined } from '@ant-design/icons';
+import { HomeOutlined, PlusCircleOutlined, WalletOutlined, AppstoreOutlined, SearchOutlined, BarChartOutlined } from '@ant-design/icons';
 import { BrowserRouter as Router, Route, Switch, Redirect, useHistory, useLocation } from 'react-router-dom';
 import { useLoadData } from './shared/hooks/useLoadData';
 import Dashboard from './features/dashboard/components/Dashboard';
@@ -8,6 +8,7 @@ import TransactionDetail from './features/transactions/components/TransactionDet
 import AddTransaction from './features/transactions/components/AddTransaction';
 import WalletList from './features/wallets/components/WalletList';
 import CategoryList from './features/categories/components/CategoryList';
+import Insights from './features/insights/components/Insights';
 
 const { Content } = Layout;
 
@@ -37,6 +38,7 @@ function AppLayout() {
     if (path.startsWith('/transactions')) return '/transactions';
     if (path.startsWith('/wallets')) return '/wallets';
     if (path.startsWith('/categories')) return '/categories';
+    if (path.startsWith('/insights')) return '/insights';
     if (path.startsWith('/add')) return '/add';
     return '/';
   };
@@ -55,6 +57,7 @@ function AppLayout() {
           <Route path="/add" component={AddTransaction} />
           <Route path="/wallets" component={WalletList} />
           <Route path="/categories" component={CategoryList} />
+          <Route path="/insights" component={Insights} />
           <Redirect to="/" />
         </Switch>
       </Content>
