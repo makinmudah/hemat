@@ -1,5 +1,5 @@
 import { Layout, Menu } from 'antd';
-import { HomeOutlined, PlusCircleOutlined, WalletOutlined, BarChartOutlined, SearchOutlined } from '@ant-design/icons';
+import { HomeOutlined, PlusCircleOutlined, WalletOutlined, AppstoreOutlined, SearchOutlined } from '@ant-design/icons';
 import { BrowserRouter as Router, Route, Switch, Redirect, useHistory, useLocation } from 'react-router-dom';
 import { useLoadData } from './shared/hooks/useLoadData';
 import Dashboard from './features/dashboard/components/Dashboard';
@@ -7,6 +7,7 @@ import TransactionList from './features/transactions/components/TransactionList'
 import TransactionDetail from './features/transactions/components/TransactionDetail';
 import AddTransaction from './features/transactions/components/AddTransaction';
 import WalletList from './features/wallets/components/WalletList';
+import CategoryList from './features/categories/components/CategoryList';
 
 const { Content } = Layout;
 
@@ -21,12 +22,10 @@ const BottomNav = ({ current, onNavigate }) => (
       { key: '/transactions', icon: <SearchOutlined />, label: 'Transactions' },
       { key: '/add', icon: <PlusCircleOutlined />, label: 'Add' },
       { key: '/wallets', icon: <WalletOutlined />, label: 'Wallets' },
-      { key: '/insights', icon: <BarChartOutlined />, label: 'Insights' },
+      { key: '/categories', icon: <AppstoreOutlined />, label: 'Categories' },
     ]}
   />
 );
-
-const Insights = () => <div style={{ padding: 24 }}>Insights</div>;
 
 function AppLayout() {
   const history = useHistory();
@@ -37,7 +36,7 @@ function AppLayout() {
     if (path === '/') return '/';
     if (path.startsWith('/transactions')) return '/transactions';
     if (path.startsWith('/wallets')) return '/wallets';
-    if (path.startsWith('/insights')) return '/insights';
+    if (path.startsWith('/categories')) return '/categories';
     if (path.startsWith('/add')) return '/add';
     return '/';
   };
@@ -55,7 +54,7 @@ function AppLayout() {
           <Route path="/transactions/:id" component={TransactionDetail} />
           <Route path="/add" component={AddTransaction} />
           <Route path="/wallets" component={WalletList} />
-          <Route path="/insights" component={Insights} />
+          <Route path="/categories" component={CategoryList} />
           <Redirect to="/" />
         </Switch>
       </Content>

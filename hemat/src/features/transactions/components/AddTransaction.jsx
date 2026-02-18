@@ -11,7 +11,8 @@ export function AddTransaction() {
   const dispatch = useDispatch();
   const history = useHistory();
   const categories = useSelector(state => state.categories.items);
-  const wallets = useSelector(state => state.wallets.items);
+  const allWallets = useSelector(state => state.wallets.items);
+  const wallets = allWallets.filter(w => !w.archived);
   const [form] = Form.useForm();
 
   const [transactionType, setTransactionType] = useState('expense');

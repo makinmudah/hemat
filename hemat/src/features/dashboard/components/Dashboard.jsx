@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux';
-import { Card, Row, Col, Statistic, List, Typography } from 'antd';
+import { Card, Row, Col, Statistic, Typography, Flex, Divider } from 'antd';
 import { WalletOutlined, ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons';
 
 const { Text } = Typography;
@@ -84,24 +84,25 @@ export function Dashboard() {
       </Row>
 
       <Card title="Recent Transactions" style={{ marginTop: 16 }}>
-        <List
-          dataSource={recentTransactions}
-          renderItem={(item) => {
+        {recentTransactions.length === 0 ? (
+          <Text type="secondary">No transactions yet</Text>
+        ) : (
+          recentTransactions.map((item) => {
             const isIncome = getCategoryType(item.categoryId) === 'income';
             return (
-              <List.Item>
-                <List.Item.Meta
-                  title={item.notes || 'Transaction'}
-                  description={item.date}
-                />
+              <Flex key={item.id} justify="space-between" align="center">
+                <div>
+                  <Text strong>{item.notes || 'Transaction'}</Text>
+                  <br />
+                  <Text type="secondary">{item.date}</Text>
+                </div>
                 <Text style={{ color: isIncome ? '#52c41a' : '#ff4d4f' }}>
                   {isIncome ? '+' : '-'}{formatCurrency(Math.abs(item.amount))}
                 </Text>
-              </List.Item>
+              </Flex>
             );
-          }}
-          locale={{ emptyText: 'No transactions yet' }}
-        />
+          })
+        )}
       </Card>
     </div>
   );

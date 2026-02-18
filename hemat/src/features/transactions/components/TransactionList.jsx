@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { List, Card, Input, Select, Typography, Rate } from 'antd';
+import { Card, Input, Select, Typography, Rate, Flex } from 'antd';
 import { useHistory } from 'react-router-dom';
 import { updateTransaction } from '@/store/slices/transactionsSlice';
 import { db } from '@/shared/services/db';
@@ -14,7 +14,8 @@ export function TransactionList() {
   const dispatch = useDispatch();
   const transactions = useSelector(state => state.transactions.items);
   const categories = useSelector(state => state.categories.items);
-  const wallets = useSelector(state => state.wallets.items);
+  const allWallets = useSelector(state => state.wallets.items);
+  const wallets = allWallets.filter(w => !w.archived);
 
   const [searchText, setSearchText] = useState('');
   const [categoryFilter, setCategoryFilter] = useState(null);
@@ -121,17 +122,19 @@ export function TransactionList() {
         </Select>
       </Card>
 
-      <List
-        dataSource={filteredTransactions}
-        renderItem={(item) => {
+      {filteredTransactions.length === 0 ? (
+        <Text type="secondary">No transactions found</Text>
+      ) : (
+        filteredTransactions.map((item) => {
           const isIncome = getCategoryType(item.categoryId) === 'income';
           return (
             <Card
+              key={item.id}
               size="small"
               style={{ marginBottom: 8 }}
               onClick={() => history.push(`/transactions/${item.id}`)}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <Flex justify="space-between" align="flex-start">
                 <div style={{ flex: 1 }}>
                   <Text strong>{item.notes || 'Transaction'}</Text>
                   <br />
@@ -149,12 +152,11 @@ export function TransactionList() {
                 <Text strong style={{ color: isIncome ? '#52c41a' : '#ff4d4f', fontSize: 16 }}>
                   {isIncome ? '+' : '-'}{formatCurrency(Math.abs(item.amount))}
                 </Text>
-              </div>
+              </Flex>
             </Card>
           );
-        }}
-        locale={{ emptyText: 'No transactions found' }}
-      />
+        })
+      )}
     </div>
   );
 }
