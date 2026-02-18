@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ConfigProvider, Layout, Menu, Drawer, theme as antdTheme } from 'antd';
+import { ConfigProvider, Layout, Menu, Drawer, Badge, Button, theme as antdTheme } from 'antd';
 import {
   HomeOutlined,
   PlusCircleOutlined,
@@ -9,11 +9,13 @@ import {
   BarChartOutlined,
   UserOutlined,
   MenuOutlined,
+  BellOutlined,
 } from '@ant-design/icons';
 import { BrowserRouter as Router, Route, Switch, Redirect, useHistory, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useLoadData } from './shared/hooks/useLoadData';
 import { useBudgetAlerts } from './shared/hooks/useBudgetAlerts';
+import { useStreakReminder } from './shared/hooks/useStreakReminder';
 import { themeTokens } from './shared/theme/tokens';
 import ThemeToggle from './shared/components/ThemeToggle';
 import Dashboard from './features/dashboard/components/Dashboard';
@@ -23,6 +25,8 @@ import AddTransaction from './features/transactions/components/AddTransaction';
 import WalletList from './features/wallets/components/WalletList';
 import CategoryList from './features/categories/components/CategoryList';
 import Insights from './features/insights/components/Insights';
+import Profile from './features/profile/components/Profile';
+import NotificationCenter from './features/notifications/components/NotificationCenter';
 
 const { Header, Content } = Layout;
 
@@ -58,6 +62,8 @@ function AppLayout() {
   const history = useHistory();
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [notificationDrawerOpen, setNotificationDrawerOpen] = useState(false);
+  const unreadCount = useSelector(state => state.notifications.unreadCount);
 
   const getCurrentKey = () => {
     const path = location.pathname;
@@ -111,8 +117,17 @@ function AppLayout() {
             hemat
           </span>
 
-          {/* Right controls: theme toggle + menu — both ≥ 44px tap target */}
+          {/* Right controls: notification bell + theme toggle + menu — all ≥ 44px tap target */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            {/* Notification bell with badge */}
+            <Badge count={unreadCount} size="small" offset={[-2, 2]}>
+              <Button
+                type="text"
+                icon={<BellOutlined style={{ fontSize: 18 }} />}
+                onClick={() => setNotificationDrawerOpen(true)}
+                style={{ minWidth: 44, minHeight: 44 }}
+              />
+            </Badge>
             <ThemeToggle />
             <Menu
               mode="horizontal"
@@ -142,6 +157,7 @@ function AppLayout() {
               <Route path="/wallets" component={WalletList} />
               <Route path="/categories" component={CategoryList} />
               <Route path="/insights" component={Insights} />
+              <Route path="/profile" component={Profile} />
               <Redirect to="/" />
             </Switch>
           </div>
@@ -166,6 +182,12 @@ function AppLayout() {
           />
         </Drawer>
 
+        {/* ── Notification center Drawer ───────────────────────────────────── */}
+        <NotificationCenter
+          open={notificationDrawerOpen}
+          onClose={() => setNotificationDrawerOpen(false)}
+        />
+
       </Layout>
     </ConfigProvider>
   );
@@ -174,6 +196,7 @@ function AppLayout() {
 function App() {
   useLoadData();
   useBudgetAlerts();
+  useStreakReminder();
   const mode = useSelector((state) => state.theme.mode);
   const algorithm = mode === 'dark' ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm;
 

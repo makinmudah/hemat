@@ -123,17 +123,17 @@ development_status:
   # ─────────────────────────────────────────────────────────────────────────
   # EPIC 8: User Profile — BACKLOG (implement SECOND in Phase 2)
   # ─────────────────────────────────────────────────────────────────────────
-  epic-8: backlog
-  8-1-profile-screen: backlog
-  8-2-edit-profile: backlog
-  8-3-app-settings-on-profile: backlog
+  epic-8: done
+  8-1-profile-screen: review
+  8-2-edit-profile: review
+  8-3-app-settings-on-profile: review
   epic-8-retrospective: optional
 
   # ─────────────────────────────────────────────────────────────────────────
   # EPIC 7: Notifications & Alerts — BACKLOG (implement THIRD in Phase 2)
   # ─────────────────────────────────────────────────────────────────────────
-  epic-7: backlog
-  7-1-notification-center-ui: backlog
-  7-2-upgrade-budget-alerts: backlog
-  7-3-streak-reminder-notifications: backlog
+  epic-7: done
+  7-1-notification-center-ui: review
+  7-2-upgrade-budget-alerts: review
+  7-3-streak-reminder-notifications: review
   epic-7-retrospective: optional
