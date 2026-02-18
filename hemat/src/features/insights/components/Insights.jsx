@@ -1,6 +1,7 @@
 import { useSelector } from 'react-redux';
 import { Card, Typography, Flex, Progress, Row, Col, Statistic } from 'antd';
 import { PieChartOutlined, RiseOutlined, FallOutlined } from '@ant-design/icons';
+import StreaksBadges from './StreaksBadges';
 
 const { Text, Title } = Typography;
 
@@ -58,6 +59,8 @@ export function Insights() {
 
   return (
     <div style={{ padding: '0 16px' }}>
+      <StreaksBadges />
+
       <Row gutter={16}>
         <Col span={12}>
           <Card>
