@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ConfigProvider, Layout, Menu, Drawer, Badge, Button, theme as antdTheme } from 'antd';
+import { ConfigProvider, Layout, Menu, Drawer, Badge, Button, theme as antdTheme, App as AntApp } from 'antd';
 import {
   HomeOutlined,
   PlusCircleOutlined,
@@ -187,7 +187,7 @@ function MobileLayout() {
 
   const headerOverride = {
     Layout: { headerBg: token.colorBgContainer },
-    Menu: { colorItemBg: token.colorBgContainer },
+    Menu: { itemBg: token.colorBgContainer },
   };
 
   return (
@@ -297,7 +297,7 @@ function MobileLayout() {
           placement="right"
           onClose={() => setDrawerOpen(false)}
           open={drawerOpen}
-          width={240}
+          size={240}
         >
           <Menu
             mode="inline"
@@ -339,9 +339,11 @@ function App() {
 
   return (
     <ConfigProvider theme={{ token: themeTokens, algorithm }}>
-      <Router>
-        <AppLayout />
-      </Router>
+      <AntApp>
+        <Router>
+          <AppLayout />
+        </Router>
+      </AntApp>
     </ConfigProvider>
   );
 }

@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { notification } from 'antd';
+import { App } from 'antd';
 import { addNotification } from '@/store/slices/notificationsSlice';
 import { db } from '@/shared/services/db';
 
 export function useBudgetAlerts() {
   const dispatch = useDispatch();
+  const { notification } = App.useApp();
   const transactions = useSelector(state => state.transactions.items);
   const categories = useSelector(state => state.categories.items);
 
@@ -67,16 +68,15 @@ export function useBudgetAlerts() {
       dispatch(addNotification(notificationRecord));
 
       // Show transient Ant Design notification for immediate feedback
-      const antdKey = `budget-alert-${category.id}`;
       notification[notificationType]({
-        key: antdKey,
+        key: alertKey,
         message: threshold === 100 ? 'Budget Exceeded!' : threshold === 90 ? 'Budget Warning' : 'Budget Alert',
         description: notificationMessage,
         placement: 'top',
         duration: threshold === 100 ? 10 : threshold === 90 ? 8 : 5,
       });
     });
-  }, [transactions, categories, dispatch]);
+  }, [transactions, categories, dispatch, notification]);
 }
 
 export default useBudgetAlerts;

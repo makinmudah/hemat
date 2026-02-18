@@ -86,7 +86,7 @@ export function NotificationCenter({ open, onClose }) {
       placement="right"
       onClose={onClose}
       open={open}
-      width={320}
+      size={320}
     >
       {notifications.length === 0 ? (
         <Empty
