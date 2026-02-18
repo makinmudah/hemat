@@ -32,7 +32,8 @@ const BottomNav = ({ current, onNavigate }) => (
     mode="horizontal"
     selectedKeys={[current]}
     onClick={({ key }) => onNavigate(key)}
-    style={{ position: 'fixed', bottom: 0, width: '100%', zIndex: 1000 }}
+    className="bottom-nav"
+    style={{ position: 'fixed', bottom: 0, width: '100%', zIndex: 1000, height: 52 }}
     items={[
       { key: '/',             icon: <HomeOutlined />,          label: 'Home' },
       { key: '/add',          icon: <PlusCircleOutlined />,    label: 'Add' },
@@ -110,18 +111,19 @@ function AppLayout() {
             hemat
           </span>
 
-          {/* Right controls: theme toggle + menu */}
+          {/* Right controls: theme toggle + menu — both ≥ 44px tap target */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <ThemeToggle />
             <Menu
               mode="horizontal"
               selectable={false}
-              style={{ border: 'none', minWidth: 0, lineHeight: '46px' }}
+              style={{ border: 'none', minWidth: 44, lineHeight: '46px' }}
               items={[
                 {
                   key: 'menu',
                   icon: <MenuOutlined style={{ fontSize: 18 }} />,
                   onClick: () => setDrawerOpen(true),
+                  style: { minWidth: 44, minHeight: 44 },
                 },
               ]}
             />
@@ -130,16 +132,19 @@ function AppLayout() {
 
         {/* ── Page content ─────────────────────────────────────────────────── */}
         <Content style={{ padding: '0', marginTop: 48 }}>
-          <Switch>
-            <Route exact path="/" component={Dashboard} />
-            <Route exact path="/transactions" component={TransactionList} />
-            <Route path="/transactions/:id" component={TransactionDetail} />
-            <Route path="/add" component={AddTransaction} />
-            <Route path="/wallets" component={WalletList} />
-            <Route path="/categories" component={CategoryList} />
-            <Route path="/insights" component={Insights} />
-            <Redirect to="/" />
-          </Switch>
+          {/* Key on pathname triggers re-mount → CSS fade-in animation fires */}
+          <div key={location.pathname} className="page-enter">
+            <Switch>
+              <Route exact path="/" component={Dashboard} />
+              <Route exact path="/transactions" component={TransactionList} />
+              <Route path="/transactions/:id" component={TransactionDetail} />
+              <Route path="/add" component={AddTransaction} />
+              <Route path="/wallets" component={WalletList} />
+              <Route path="/categories" component={CategoryList} />
+              <Route path="/insights" component={Insights} />
+              <Redirect to="/" />
+            </Switch>
+          </div>
         </Content>
 
         {/* ── Fixed bottom nav ─────────────────────────────────────────────── */}

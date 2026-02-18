@@ -119,74 +119,92 @@ export function CategoryList() {
   const activeIncomeCategories = incomeCategories.filter(c => !c.archived);
 
   return (
-    <div style={{ padding: '0 16px' }}>
+    <Flex vertical gap={12} style={{ padding: 16 }}>
       <Button
         type="primary"
         icon={<PlusOutlined />}
         onClick={() => setIsModalOpen(true)}
-        style={{ marginBottom: 16 }}
+        block
       >
         Add Category
       </Button>
 
-      <Card title="Expense Categories" style={{ marginBottom: 16 }}>
+      {/* Expense Categories */}
+      <Card
+        title={<Text strong>Expense Categories</Text>}
+        styles={{ body: { padding: 0 } }}
+      >
         {activeExpenseCategories.length === 0 ? (
-          <Text type="secondary">No expense categories</Text>
+          <div style={{ padding: '16px' }}>
+            <Text type="secondary">No expense categories</Text>
+          </div>
         ) : (
-          activeExpenseCategories.map((item) => {
+          activeExpenseCategories.map((item, index) => {
             const spent = getSpentAmount(item.id);
             const txCount = getTransactionCount(item.id);
             const percentage = item.budget > 0 ? Math.min((spent / item.budget) * 100, 100) : 0;
             const isOverBudget = item.budget > 0 && spent > item.budget;
+            const isLast = index === activeExpenseCategories.length - 1;
 
             return (
-              <Flex 
-                key={item.id} 
-                justify="space-between" 
+              <Flex
+                key={item.id}
+                justify="space-between"
                 align="flex-start"
-                style={{ padding: '12px 0', borderBottom: `1px solid ${token.colorBorderSecondary}` }}
+                style={{
+                  padding: '12px 16px',
+                  borderBottom: isLast ? 'none' : `1px solid ${token.colorBorderSecondary}`,
+                }}
               >
-                <div style={{ flex: 1, cursor: 'pointer' }} onClick={() => history.push(`/categories/${item.id}`)}>
-                  <Flex justify="space-between" align="center">
+                <div style={{ flex: 1, cursor: 'pointer', marginRight: 8 }} onClick={() => history.push(`/categories/${item.id}`)}>
+                  <Flex justify="space-between" align="center" style={{ marginBottom: 2 }}>
                     <Text strong>{item.name}</Text>
-                    {txCount > 0 && <Tag color="blue">{txCount}</Tag>}
+                    {txCount > 0 && <Tag color="blue">{txCount} tx</Tag>}
                   </Flex>
-                  <Text type="secondary">
+                  <Text type="secondary" style={{ fontSize: 12 }}>
                     Budget: {formatCurrency(item.budget)}
                   </Text>
                   {item.budget > 0 && (
                     <>
-                      <Progress 
-                        percent={percentage} 
-                        size="small" 
+                      <Progress
+                        percent={percentage}
+                        size="small"
                         status={isOverBudget ? 'exception' : 'normal'}
-                        style={{ marginTop: 4 }}
+                        style={{ marginTop: 4, marginBottom: 2 }}
                       />
-                      <Text type="secondary">
+                      <Text
+                        style={{
+                          fontSize: 12,
+                          color: isOverBudget ? token.colorError : token.colorTextSecondary,
+                        }}
+                      >
                         Spent: {formatCurrency(spent)} ({percentage.toFixed(0)}%)
                       </Text>
                     </>
                   )}
                 </div>
-                <Flex gap={4}>
+                <Flex gap={4} align="center">
                   <Button
                     type="text"
+                    size="small"
                     icon={<EditOutlined />}
                     onClick={() => openEditModal(item)}
                   />
                   <Button
                     type="text"
+                    size="small"
                     icon={<InboxOutlined />}
                     onClick={() => handleArchive(item)}
                     title="Archive category"
                   />
                   <Button
                     type="text"
+                    size="small"
                     danger
                     icon={<DeleteOutlined />}
                     onClick={() => handleDelete(item)}
-                    disabled={getTransactionCount(item.id) > 0}
-                    title={getTransactionCount(item.id) > 0 ? 'Cannot delete category with transactions' : 'Delete category'}
+                    disabled={txCount > 0}
+                    title={txCount > 0 ? 'Cannot delete category with transactions' : 'Delete category'}
                   />
                 </Flex>
               </Flex>
@@ -195,40 +213,55 @@ export function CategoryList() {
         )}
       </Card>
 
-      <Card title="Income Categories">
+      {/* Income Categories */}
+      <Card
+        title={<Text strong>Income Categories</Text>}
+        styles={{ body: { padding: 0 } }}
+      >
         {activeIncomeCategories.length === 0 ? (
-          <Text type="secondary">No income categories</Text>
+          <div style={{ padding: '16px' }}>
+            <Text type="secondary">No income categories</Text>
+          </div>
         ) : (
-          activeIncomeCategories.map((item) => {
+          activeIncomeCategories.map((item, index) => {
             const txCount = getTransactionCount(item.id);
+            const isLast = index === activeIncomeCategories.length - 1;
             return (
-              <Flex 
-                key={item.id} 
-                justify="space-between" 
+              <Flex
+                key={item.id}
+                justify="space-between"
                 align="center"
-                style={{ padding: '12px 0', borderBottom: `1px solid ${token.colorBorderSecondary}` }}
+                style={{
+                  padding: '12px 16px',
+                  borderBottom: isLast ? 'none' : `1px solid ${token.colorBorderSecondary}`,
+                }}
               >
-                <div 
-                  style={{ flex: 1, cursor: 'pointer' }} 
+                <div
+                  style={{ flex: 1, cursor: 'pointer' }}
                   onClick={() => history.push(`/categories/${item.id}`)}
                 >
-                  <Text strong>{item.name}</Text>
-                  {txCount > 0 && <Tag color="green" style={{ marginLeft: 8 }}>{txCount}</Tag>}
+                  <Flex align="center" gap={8}>
+                    <Text strong>{item.name}</Text>
+                    {txCount > 0 && <Tag color="green">{txCount} tx</Tag>}
+                  </Flex>
                 </div>
-                <Flex gap={4}>
+                <Flex gap={4} align="center">
                   <Button
                     type="text"
+                    size="small"
                     icon={<EditOutlined />}
                     onClick={() => openEditModal(item)}
                   />
                   <Button
                     type="text"
+                    size="small"
                     icon={<InboxOutlined />}
                     onClick={() => handleArchive(item)}
                     title="Archive category"
                   />
                   <Button
                     type="text"
+                    size="small"
                     danger
                     icon={<DeleteOutlined />}
                     onClick={() => handleDelete(item)}
@@ -287,7 +320,7 @@ export function CategoryList() {
           </Form.Item>
         </Form>
       </Modal>
-    </div>
+    </Flex>
   );
 }
 

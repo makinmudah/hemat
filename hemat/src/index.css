@@ -31,3 +31,36 @@ html {
 h1, h2, h3, h4, h5, h6 {
   margin: 0;
 }
+
+/* ── Page transition ─────────────────────────────────────────────────────────
+ * Applied to the route wrapper div in App.jsx when location.pathname changes.
+ * Keeps animations lightweight (no extra libraries).
+ */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: pageFadeIn 0.18s ease-out;
+}
+
+/* ── Touch targets ───────────────────────────────────────────────────────────
+ * Ensure interactive elements meet WCAG 2.5.5 minimum 44×44px tap target size.
+ */
+.ant-menu-item,
+.ant-menu-submenu-title {
+  min-height: 44px;
+}
+
+/* Ensure bottom nav items are tall enough to tap comfortably */
+.bottom-nav .ant-menu-item {
+  height: 48px;
+  line-height: 48px;
+}

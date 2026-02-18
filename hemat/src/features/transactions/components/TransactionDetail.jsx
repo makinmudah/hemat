@@ -1,21 +1,30 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useParams, useHistory } from 'react-router-dom';
-import { Card, Button, Rate, message, Modal, Typography, Row, Col, theme } from 'antd';
+import { Card, Button, Rate, message, Modal, Typography, Flex, theme, Input, Tag } from 'antd';
 import { EditOutlined, DeleteOutlined, ArrowLeftOutlined } from '@ant-design/icons';
-import { deleteTransaction } from '@/store/slices/transactionsSlice';
-import { updateTransaction } from '@/store/slices/transactionsSlice';
+import { deleteTransaction, updateTransaction } from '@/store/slices/transactionsSlice';
 import { db } from '@/shared/services/db';
 
 const { Text } = Typography;
+
+// ── Reusable detail row ──────────────────────────────────────────────────────
+function DetailRow({ label, children }) {
+  return (
+    <div>
+      <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>{label}</Text>
+      <div style={{ marginTop: 2 }}>{children}</div>
+    </div>
+  );
+}
 
 export function TransactionDetail() {
   const { token } = theme.useToken();
   const { id } = useParams();
   const history = useHistory();
   const dispatch = useDispatch();
-  
-  const transaction = useSelector(state => 
+
+  const transaction = useSelector(state =>
     state.transactions.items.find(t => t.id === parseInt(id))
   );
   const categories = useSelector(state => state.categories.items);
@@ -33,28 +42,26 @@ export function TransactionDetail() {
 
   if (!transaction) {
     return (
-      <div style={{ padding: 16 }}>
+      <Flex vertical gap={12} style={{ padding: 16 }}>
         <Button icon={<ArrowLeftOutlined />} onClick={() => history.push('/transactions')}>
           Back
         </Button>
-        <Card style={{ marginTop: 16 }}>
-          <Text>Transaction not found</Text>
-        </Card>
-      </div>
+        <Card><Text type="secondary">Transaction not found</Text></Card>
+      </Flex>
     );
   }
 
   const category = categories.find(c => c.id === transaction.categoryId);
   const wallet = wallets.find(w => w.id === transaction.walletId);
   const isIncome = category?.type === 'income';
+  const amountColor = isIncome ? token.colorSuccess : token.colorError;
 
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('id-ID', {
+  const fmt = (amount) =>
+    new Intl.NumberFormat('id-ID', {
       style: 'currency',
       currency: 'IDR',
       minimumFractionDigits: 0,
     }).format(amount);
-  };
 
   const handleDelete = () => {
     Modal.confirm({
@@ -72,11 +79,7 @@ export function TransactionDetail() {
   };
 
   const handleSaveEdit = async () => {
-    const updated = {
-      ...transaction,
-      notes: editedNotes,
-      rating: editedRating,
-    };
+    const updated = { ...transaction, notes: editedNotes, rating: editedRating };
     await db.transactions.update(transaction.id, { notes: editedNotes, rating: editedRating });
     dispatch(updateTransaction(updated));
     setIsEditMode(false);
@@ -84,84 +87,87 @@ export function TransactionDetail() {
   };
 
   return (
-    <div style={{ padding: '0 16px' }}>
-      <Button 
-        icon={<ArrowLeftOutlined />} 
-        onClick={() => history.push('/transactions')}
-        style={{ marginBottom: 16 }}
+    <Flex vertical gap={12} style={{ padding: 16 }}>
+
+      {/* Back button */}
+      <div>
+        <Button icon={<ArrowLeftOutlined />} onClick={() => history.push('/transactions')}>
+          Back
+        </Button>
+      </div>
+
+      {/* ── Hero amount card ─────────────────────────────────────────────── */}
+      <Card
+        style={{ background: token.colorFillQuaternary, border: `1px solid ${token.colorBorderSecondary}`, borderLeft: `4px solid ${amountColor}` }}
+        styles={{ body: { padding: '16px 20px' } }}
       >
-        Back
-      </Button>
-
-      <Card title="Transaction Details">
-        <Row gutter={[16, 16]}>
-          <Col span={24}>
-            <Text type="secondary">Amount</Text>
-            <div style={{ fontSize: 24, fontWeight: 'bold', color: isIncome ? token.colorSuccess : token.colorError }}>
-              {isIncome ? '+' : '-'}{formatCurrency(Math.abs(transaction.amount))}
+        <Flex align="center" justify="space-between">
+          <div>
+            <Text type="secondary" style={{ fontSize: 12 }}>Amount</Text>
+            <div style={{ fontSize: 28, fontWeight: 700, color: amountColor, lineHeight: 1.2 }}>
+              {isIncome ? '+' : '−'}{fmt(Math.abs(transaction.amount))}
             </div>
-          </Col>
+          </div>
+          <Tag color={isIncome ? 'success' : 'error'} style={{ fontSize: 13, padding: '2px 10px' }}>
+            {isIncome ? 'Income' : 'Expense'}
+          </Tag>
+        </Flex>
+      </Card>
 
-          <Col span={24}>
-            <Text type="secondary">Category</Text>
-            <div>{category?.name || 'Unknown'}</div>
-          </Col>
+      {/* ── Detail rows ──────────────────────────────────────────────────── */}
+      <Card styles={{ body: { padding: '16px 20px' } }}>
+        <Flex vertical gap={16}>
+          <DetailRow label="Category">
+            <Text style={{ fontSize: 15 }}>{category?.name || 'Unknown'}</Text>
+          </DetailRow>
 
-          <Col span={24}>
-            <Text type="secondary">Wallet</Text>
-            <div>{wallet?.name || 'Unknown'}</div>
-          </Col>
+          <DetailRow label="Wallet">
+            <Text style={{ fontSize: 15 }}>{wallet?.name || 'Unknown'}</Text>
+          </DetailRow>
 
-          <Col span={24}>
-            <Text type="secondary">Date</Text>
-            <div>{transaction.date}</div>
-          </Col>
+          <DetailRow label="Date">
+            <Text style={{ fontSize: 15 }}>{transaction.date}</Text>
+          </DetailRow>
 
-          <Col span={24}>
-            <Text type="secondary">Notes</Text>
+          <DetailRow label="Notes">
             {isEditMode ? (
-              <textarea
+              <Input.TextArea
+                rows={3}
                 value={editedNotes}
                 onChange={(e) => setEditedNotes(e.target.value)}
-                style={{ width: '100%', marginTop: 4, padding: 8 }}
-                rows={3}
+                style={{ marginTop: 4 }}
               />
             ) : (
-              <div>{transaction.notes || '-'}</div>
+              <Text style={{ fontSize: 15 }}>{transaction.notes || '—'}</Text>
             )}
-          </Col>
+          </DetailRow>
 
-          <Col span={24}>
-            <Text type="secondary">Rating</Text>
-            <div>
-              {isEditMode ? (
-                <Rate value={editedRating} onChange={setEditedRating} />
-              ) : (
-                <Rate disabled value={transaction.rating || 0} />
-              )}
-            </div>
-          </Col>
-        </Row>
-
-        <div style={{ marginTop: 24, display: 'flex', gap: 8 }}>
-          {isEditMode ? (
-            <>
-              <Button type="primary" onClick={handleSaveEdit}>Save</Button>
-              <Button onClick={() => setIsEditMode(false)}>Cancel</Button>
-            </>
-          ) : (
-            <>
-              <Button icon={<EditOutlined />} onClick={startEdit}>
-                Edit
-              </Button>
-              <Button icon={<DeleteOutlined />} danger onClick={handleDelete}>
-                Delete
-              </Button>
-            </>
-          )}
-        </div>
+          <DetailRow label="Rating">
+            {isEditMode ? (
+              <Rate value={editedRating} onChange={setEditedRating} />
+            ) : (
+              <Rate disabled value={transaction.rating || 0} />
+            )}
+          </DetailRow>
+        </Flex>
       </Card>
-    </div>
+
+      {/* ── Action buttons ───────────────────────────────────────────────── */}
+      <Flex gap={8}>
+        {isEditMode ? (
+          <>
+            <Button type="primary" onClick={handleSaveEdit}>Save</Button>
+            <Button onClick={() => setIsEditMode(false)}>Cancel</Button>
+          </>
+        ) : (
+          <>
+            <Button icon={<EditOutlined />} onClick={startEdit}>Edit</Button>
+            <Button icon={<DeleteOutlined />} danger onClick={handleDelete}>Delete</Button>
+          </>
+        )}
+      </Flex>
+
+    </Flex>
   );
 }
 

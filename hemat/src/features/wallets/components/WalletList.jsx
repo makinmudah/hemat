@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Form, Input, Button, Card, Typography, Modal, message, Tag, Flex, theme } from 'antd';
+import { Form, Input, Button, Card, Typography, Modal, message, Tag, Flex, Skeleton, theme } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, InboxOutlined } from '@ant-design/icons';
 import { addWallet, updateWallet, deleteWallet } from '@/store/slices/walletsSlice';
 import { db } from '@/shared/services/db';
@@ -12,6 +12,7 @@ export function WalletList() {
   const { token } = theme.useToken();
   const dispatch = useDispatch();
   const wallets = useSelector(state => state.wallets.items);
+  const loading = useSelector(state => state.wallets.loading);
   const transactions = useSelector(state => state.transactions.items);
   const [form] = Form.useForm();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -104,74 +105,89 @@ export function WalletList() {
     });
   };
 
+  if (loading) {
+    return (
+      <Flex vertical gap={12} style={{ padding: 16 }}>
+        <Skeleton active paragraph={{ rows: 2 }} />
+        <Skeleton active paragraph={{ rows: 2 }} />
+      </Flex>
+    );
+  }
+
   return (
-    <div style={{ padding: '0 16px' }}>
-      <Card title="Wallets">
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => setIsModalOpen(true)}
-          style={{ marginBottom: 16 }}
-        >
+    <Flex vertical gap={12} style={{ padding: 16 }}>
+
+      {/* ── Action buttons ─────────────────────────────────────────────────── */}
+      <Flex gap={8}>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setIsModalOpen(true)}>
           Add Wallet
         </Button>
+        <WalletTransfer />
+      </Flex>
 
-        <WalletTransfer style={{ marginLeft: 8 }} />
-
+      {/* ── Wallet rows ────────────────────────────────────────────────────── */}
+      <Card styles={{ body: { padding: '0 16px' } }}>
         {activeWallets.length === 0 ? (
-          <Text type="secondary">No wallets yet</Text>
+          <Flex justify="center" style={{ padding: '20px 0' }}>
+            <Text type="secondary">No wallets yet</Text>
+          </Flex>
         ) : (
-          activeWallets.map((item) => {
+          activeWallets.map((item, index) => {
             const txCount = getTransactionCount(item.id);
+            const isLast = index === activeWallets.length - 1;
             return (
-              <Flex key={item.id} justify="space-between" align="center" style={{ padding: '12px 0', borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
-                <div>
-                  <Text strong>{item.name}</Text>
-                  <br />
-                  <Text type="secondary">
-                    Created: {item.createdAt?.split('T')[0] || 'N/A'}
-                    {txCount > 0 && <Tag color="blue" style={{ marginLeft: 8 }}>{txCount} transactions</Tag>}
-                  </Text>
+              <Flex
+                key={item.id}
+                justify="space-between"
+                align="center"
+                style={{
+                  padding: '14px 0',
+                  borderBottom: isLast ? 'none' : `1px solid ${token.colorBorderSecondary}`,
+                }}
+              >
+                {/* Name + meta */}
+                <div style={{ flex: 1 }}>
+                  <Text strong style={{ fontSize: 15 }}>{item.name}</Text>
+                  <div>
+                    {txCount > 0 && (
+                      <Tag color="blue" style={{ marginTop: 2 }}>{txCount} tx</Tag>
+                    )}
+                  </div>
                 </div>
-                <Flex gap={4}>
+
+                {/* Balance */}
+                <Text strong style={{ color: token.colorPrimary, fontSize: 16, marginRight: 8 }}>
+                  {formatCurrency(item.balance)}
+                </Text>
+
+                {/* Action buttons */}
+                <Flex gap={2}>
+                  <Button type="text" size="small" icon={<EditOutlined />} onClick={() => openEditModal(item)} />
+                  <Button type="text" size="small" icon={<InboxOutlined />} onClick={() => handleArchive(item)} title="Archive" />
                   <Button
                     type="text"
-                    icon={<EditOutlined />}
-                    onClick={() => openEditModal(item)}
-                  />
-                  <Button
-                    type="text"
-                    icon={<InboxOutlined />}
-                    onClick={() => handleArchive(item)}
-                    title="Archive wallet"
-                  />
-                  <Button
-                    type="text"
+                    size="small"
                     danger
                     icon={<DeleteOutlined />}
                     onClick={() => handleDelete(item)}
                     disabled={txCount > 0}
-                    title={txCount > 0 ? 'Cannot delete wallet with transactions' : 'Delete wallet'}
+                    title={txCount > 0 ? 'Archive first — has transactions' : 'Delete wallet'}
                   />
                 </Flex>
-                <Text strong style={{ marginLeft: 16 }}>{formatCurrency(item.balance)}</Text>
               </Flex>
             );
           })
         )}
       </Card>
 
+      {/* ── Add / Edit modal ───────────────────────────────────────────────── */}
       <Modal
         title={editingWallet ? 'Edit Wallet' : 'Add Wallet'}
         open={isModalOpen}
         onCancel={closeModal}
         footer={null}
       >
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleSubmit}
-        >
+        <Form form={form} layout="vertical" onFinish={handleSubmit}>
           <Form.Item
             label="Wallet Name"
             name="name"
@@ -179,7 +195,6 @@ export function WalletList() {
           >
             <Input placeholder="e.g., Bank BCA, Cash, E-Wallet" />
           </Form.Item>
-
           <Form.Item
             label="Balance"
             name="balance"
@@ -187,7 +202,6 @@ export function WalletList() {
           >
             <Input type="number" placeholder="0" prefix="Rp" />
           </Form.Item>
-
           <Form.Item>
             <Button type="primary" htmlType="submit" block>
               {editingWallet ? 'Update Wallet' : 'Save Wallet'}
@@ -195,7 +209,8 @@ export function WalletList() {
           </Form.Item>
         </Form>
       </Modal>
-    </div>
+
+    </Flex>
   );
 }
 

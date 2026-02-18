@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux';
 import { useHistory } from 'react-router-dom';
-import { Card, Row, Col, Typography, Flex, Progress, theme } from 'antd';
+import { Card, Row, Col, Typography, Flex, Progress, Skeleton, theme } from 'antd';
 import { WalletOutlined, ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons';
 
 const { Text, Title } = Typography;
@@ -9,6 +9,7 @@ export function Dashboard() {
   const { token } = theme.useToken();
   const history = useHistory();
   const transactions = useSelector(state => state.transactions.items);
+  const loading = useSelector(state => state.transactions.loading);
   const wallets = useSelector(state => state.wallets.items);
   const categories = useSelector(state => state.categories.items);
 
@@ -66,6 +67,16 @@ export function Dashboard() {
       currency: 'IDR',
       minimumFractionDigits: 0,
     }).format(amount);
+
+  if (loading) {
+    return (
+      <Flex vertical gap={12} style={{ padding: 16 }}>
+        <Skeleton active paragraph={{ rows: 4 }} />
+        <Skeleton active paragraph={{ rows: 2 }} />
+        <Skeleton active paragraph={{ rows: 2 }} />
+      </Flex>
+    );
+  }
 
   return (
     <Flex vertical gap={12} style={{ padding: 16 }}>
