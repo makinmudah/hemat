@@ -20,6 +20,7 @@ import { useStreakReminder } from './shared/hooks/useStreakReminder';
 import { useResponsive } from './shared/hooks/useResponsive';
 import { themeTokens } from './shared/theme/tokens';
 import ThemeToggle from './shared/components/ThemeToggle';
+import InstallPrompt from './shared/components/InstallPrompt';
 import Dashboard from './features/dashboard/components/Dashboard';
 import TransactionList from './features/transactions/components/TransactionList';
 import TransactionDetail from './features/transactions/components/TransactionDetail';
@@ -343,6 +344,7 @@ function App() {
         <Router>
           <AppLayout />
         </Router>
+        <InstallPrompt />
       </AntApp>
     </ConfigProvider>
   );
