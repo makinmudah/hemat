@@ -19,23 +19,20 @@ export function useStreakReminder() {
 
       if (hasTransactionToday) return;
 
-      // Check if a streak reminder already exists for today
-      const todayStart = new Date();
-      todayStart.setHours(0, 0, 0, 0);
+      // Use a key based on the date for deduplication
+      const reminderKey = `streak-${today}`;
 
-      const existingReminders = await db.notifications
-        .where('type')
-        .equals('streak')
-        .toArray();
+      // Check if a streak reminder already exists for today by key
+      const existingReminder = await db.notifications
+        .where('key')
+        .equals(reminderKey)
+        .first();
 
-      const alreadyRemindedToday = existingReminders.some(
-        n => new Date(n.createdAt) >= todayStart
-      );
+      if (existingReminder) return;
 
-      if (alreadyRemindedToday) return;
-
-      // Create streak reminder notification
+      // Create streak reminder notification with key
       const notificationRecord = {
+        key: reminderKey,
         type: 'streak',
         message: "Don't break your streak! Log a transaction today.",
         read: false,

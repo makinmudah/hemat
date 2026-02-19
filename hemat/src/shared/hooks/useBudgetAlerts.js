@@ -22,6 +22,11 @@ export function useBudgetAlerts() {
         .equals('budget')
         .toArray();
 
+      // Create a Set of existing notification keys for fast lookup
+      const existingKeys = new Set(
+        existingNotifications.map(n => n.key).filter(Boolean)
+      );
+
       for (const category of expenseCategories) {
         const spent = transactions
           .filter(t => t.categoryId === category.id)
@@ -38,14 +43,8 @@ export function useBudgetAlerts() {
         for (const threshold of thresholds) {
           const alertKey = `budget-${category.id}-${threshold}`;
 
-          // Check if notification already exists in IndexedDB
-          const existing = existingNotifications.find(n => {
-            // Check by message pattern or stored alertKey
-            return n.message && n.message.includes(category.name) && 
-                   n.message.includes(`${threshold}`) && n.message.includes('%');
-          });
-
-          if (existing) continue; // Skip - already notified
+          // Check if notification already exists by key
+          if (existingKeys.has(alertKey)) continue; // Skip - already notified
 
           // Determine notification type and message
           let notificationType = 'info';
@@ -61,8 +60,9 @@ export function useBudgetAlerts() {
             notificationMessage = `${category.name}: ${percentage.toFixed(0)}% of budget used`;
           }
 
-          // Create persistent notification record
+          // Create persistent notification record with key for deduplication
           const notificationRecord = {
+            key: alertKey,
             type: 'budget',
             message: notificationMessage,
             read: false,
@@ -72,6 +72,9 @@ export function useBudgetAlerts() {
           // Save to IndexedDB and get the ID
           const id = await db.notifications.add(notificationRecord);
           notificationRecord.id = id;
+
+          // Add to existingKeys to prevent duplicates in same run
+          existingKeys.add(alertKey);
 
           // Dispatch to Redux
           dispatch(addNotification(notificationRecord));
