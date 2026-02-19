@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Card, Typography, Flex, Switch, Button, Divider, Input, message, theme } from 'antd';
-import { EditOutlined, BellOutlined, CheckOutlined, CloseOutlined } from '@ant-design/icons';
+import { Card, Typography, Flex, Switch, Button, Divider, Input, message, theme, Popconfirm } from 'antd';
+import { EditOutlined, BellOutlined, CheckOutlined, CloseOutlined, SyncOutlined } from '@ant-design/icons';
 import { toggleTheme } from '@/store/slices/themeSlice';
 import { updateProfile } from '@/store/slices/profileSlice';
+import { setWallets } from '@/store/slices/walletsSlice';
 import { db } from '@/shared/services/db';
 
 const { Text, Title } = Typography;
@@ -54,6 +55,48 @@ export function Profile() {
     await db.userProfile.update(1, updated);
     message.success('Profile updated');
     setIsEditing(false);
+  };
+
+  // Recalculate all wallet balances from transactions
+  const handleRecalculateBalances = async () => {
+    try {
+      const wallets = await db.wallets.toArray();
+      const transactions = await db.transactions.toArray();
+
+      const updatedWallets = wallets.map(wallet => {
+        // Use initialBalance if available, otherwise use current balance as initial
+        // This handles existing wallets created before the initialBalance field was added
+        const initialBalance = wallet.initialBalance ?? wallet.balance;
+
+        // Calculate balance from initial + all transactions
+        let balance = initialBalance;
+
+        transactions
+          .filter(t => t.walletId === wallet.id)
+          .forEach(t => {
+            // Transaction amounts: positive for income, negative for expense
+            balance += t.amount;
+          });
+
+        return { ...wallet, initialBalance, balance };
+      });
+
+      // Update all wallets in database
+      for (const wallet of updatedWallets) {
+        await db.wallets.update(wallet.id, { 
+          initialBalance: wallet.initialBalance, 
+          balance: wallet.balance 
+        });
+      }
+
+      // Update Redux state
+      dispatch(setWallets(updatedWallets));
+
+      message.success('Wallet balances recalculated successfully');
+    } catch (error) {
+      console.error('Failed to recalculate balances:', error);
+      message.error('Failed to recalculate balances');
+    }
   };
 
   return (
@@ -187,6 +230,34 @@ export function Profile() {
             checked={profile.notificationPrefs?.streakReminders ?? true}
             onChange={handleNotificationToggle}
           />
+        </Flex>
+
+        <Divider style={{ margin: 0 }} />
+
+        {/* Recalculate balances */}
+        <Flex
+          justify="space-between"
+          align="center"
+          style={{ padding: '12px 16px' }}
+        >
+          <Flex vertical gap={2}>
+            <Flex align="center" gap={8}>
+              <SyncOutlined style={{ color: token.colorTextSecondary }} />
+              <Text>Recalculate Balances</Text>
+            </Flex>
+            <Text type="secondary" style={{ fontSize: 11 }}>
+              Fix wallet balances from transaction history
+            </Text>
+          </Flex>
+          <Popconfirm
+            title="Recalculate all wallet balances?"
+            description="This will recompute balances from all transactions. Use if balances appear incorrect."
+            onConfirm={handleRecalculateBalances}
+            okText="Recalculate"
+            cancelText="Cancel"
+          >
+            <Button size="small">Fix</Button>
+          </Popconfirm>
         </Flex>
       </Card>
 

@@ -33,17 +33,27 @@ export function WalletList() {
   };
 
   const handleSubmit = async (values) => {
+    const enteredBalance = parseFloat(values.balance) || 0;
+    
     const walletData = {
       ...values,
-      balance: parseFloat(values.balance) || 0,
+      balance: enteredBalance,
       createdAt: editingWallet?.createdAt || new Date().toISOString(),
     };
 
     if (editingWallet) {
+      // When editing: update initialBalance if balance changed
+      // This adjusts the starting point for the wallet
+      const balanceDiff = enteredBalance - editingWallet.balance;
+      walletData.initialBalance = (editingWallet.initialBalance ?? editingWallet.balance) + balanceDiff;
+      
       await db.wallets.update(editingWallet.id, walletData);
       dispatch(updateWallet({ ...walletData, id: editingWallet.id }));
       message.success('Wallet updated');
     } else {
+      // When creating: set initialBalance = balance
+      walletData.initialBalance = enteredBalance;
+      
       const id = await db.wallets.add(walletData);
       dispatch(addWallet({ ...walletData, id }));
       message.success('Wallet added');

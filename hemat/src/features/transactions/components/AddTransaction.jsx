@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Form, Input, Select, Button, Card, Radio, message, Divider } from 'antd';
 import { useHistory } from 'react-router-dom';
 import { addTransaction } from '@/store/slices/transactionsSlice';
+import { updateWallet } from '@/store/slices/walletsSlice';
 import { db } from '@/shared/services/db';
 import ReceiptCapture from './ReceiptCapture';
 
@@ -32,6 +33,14 @@ export function AddTransaction() {
 
     const id = await db.transactions.add(newTransaction);
     dispatch(addTransaction({ ...newTransaction, id }));
+
+    // Update wallet balance
+    const wallet = allWallets.find(w => w.id === values.walletId);
+    if (wallet) {
+      const newBalance = wallet.balance + amount;
+      await db.wallets.update(values.walletId, { balance: newBalance });
+      dispatch(updateWallet({ ...wallet, balance: newBalance }));
+    }
     
     message.success('Transaction added successfully');
     history.push('/transactions');

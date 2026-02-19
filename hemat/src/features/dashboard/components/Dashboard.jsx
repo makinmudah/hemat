@@ -13,9 +13,6 @@ export function Dashboard() {
   const wallets = useSelector(state => state.wallets.items);
   const categories = useSelector(state => state.categories.items);
 
-  const activeWallets = wallets.filter(w => !w.archived);
-  const totalBalance = activeWallets.reduce((sum, w) => sum + w.balance, 0);
-
   const getCategoryType = (categoryId) => {
     const category = categories.find(c => c.id === categoryId);
     return category?.type || 'expense';
@@ -31,12 +28,21 @@ export function Dashboard() {
     return wallet?.name || 'Unknown';
   };
 
+  // Filter active wallets
+  const activeWallets = wallets.filter(w => !w.archived);
+
+  // Total balance = sum of all active wallet balances
+  // (wallet.balance is updated when transactions are added/deleted)
+  const totalBalance = activeWallets.reduce((sum, wallet) => sum + (wallet.balance || 0), 0);
+
+  // Get this month's transactions (for income/expense cards)
   const now = new Date();
   const thisMonth = transactions.filter(t => {
     const d = new Date(t.date);
     return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
   });
 
+  // Calculate this month's income and expense (for display cards)
   const income = thisMonth
     .filter(t => getCategoryType(t.categoryId) === 'income')
     .reduce((sum, t) => sum + Math.abs(t.amount), 0);

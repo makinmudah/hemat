@@ -4,6 +4,7 @@ import { useParams, useHistory } from 'react-router-dom';
 import { Card, Button, Rate, message, Modal, Typography, Flex, theme, Input, Tag } from 'antd';
 import { EditOutlined, DeleteOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import { deleteTransaction, updateTransaction } from '@/store/slices/transactionsSlice';
+import { updateWallet } from '@/store/slices/walletsSlice';
 import { db } from '@/shared/services/db';
 
 const { Text } = Typography;
@@ -70,6 +71,17 @@ export function TransactionDetail() {
       okText: 'Delete',
       okType: 'danger',
       onOk: async () => {
+        // Reverse the transaction amount from wallet balance
+        const wallet = wallets.find(w => w.id === transaction.walletId);
+        if (wallet) {
+          // Subtract the transaction amount to reverse it
+          // (for income: amount is positive, so subtracting removes it)
+          // (for expense: amount is negative, so subtracting adds it back)
+          const newBalance = wallet.balance - transaction.amount;
+          await db.wallets.update(wallet.id, { balance: newBalance });
+          dispatch(updateWallet({ ...wallet, balance: newBalance }));
+        }
+
         await db.transactions.delete(transaction.id);
         dispatch(deleteTransaction(transaction.id));
         message.success('Transaction deleted');
