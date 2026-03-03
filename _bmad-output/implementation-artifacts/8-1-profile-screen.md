@@ -1,6 +1,6 @@
 # Story 8.1: Profile Screen
 
-Status: review
+Status: done
 
 ## Story
 
@@ -18,31 +18,31 @@ so that I can see my personal info and app settings in one place.
 
 ## Tasks / Subtasks
 
-- [ ] Task 1: Add `userProfile` table to IndexedDB (AC: 4)
-  - [ ] 1.1 — Update `db.js`: bump version to 2, add `userProfile: 'id, displayName, avatar, currencyPref, theme, notificationPrefs'`
-  - [ ] 1.2 — Add default profile row on first load if not exists
+- [x] Task 1: Add `userProfile` table to IndexedDB (AC: 4)
+  - [x] 1.1 — Updated `db.js`: added `userProfile: 'id, displayName, avatar, currencyPref, theme, notificationPrefs'` (db at version 5 after all Phase 2 stories)
+  - [x] 1.2 — Default profile row created on first load in `useLoadData`
 
-- [ ] Task 2: Create `profileSlice.js` (AC: 4)
-  - [ ] 2.1 — Initial state: `{ id: 1, displayName: 'User', avatar: '👤', currencyPref: 'IDR', notificationPrefs: { streakReminders: true } }`
-  - [ ] 2.2 — Reducers: `setProfile`, `updateProfile`
-  - [ ] 2.3 — Add `profileReducer` to `store/index.js`
+- [x] Task 2: Create `profileSlice.js` (AC: 4)
+  - [x] 2.1 — Initial state: `{ id: 1, displayName: 'User', avatar: '👤', currencyPref: 'IDR', notificationPrefs: { streakReminders: true } }`
+  - [x] 2.2 — Reducers: `setProfile`, `updateProfile`
+  - [x] 2.3 — `profileReducer` added to `store/index.js`
 
-- [ ] Task 3: Load profile on app start (AC: 4)
-  - [ ] 3.1 — Update `useLoadData` to fetch `userProfile` from IndexedDB and dispatch `setProfile`
-  - [ ] 3.2 — If no profile exists, create default and persist
+- [x] Task 3: Load profile on app start (AC: 4)
+  - [x] 3.1 — `useLoadData` fetches `userProfile` from IndexedDB and dispatches `setProfile`
+  - [x] 3.2 — Creates and persists `DEFAULT_PROFILE` if no profile exists
 
-- [ ] Task 4: Create `Profile.jsx` component (AC: 1, 2, 3)
-  - [ ] 4.1 — Create `features/profile/components/Profile.jsx`
-  - [ ] 4.2 — Layout: `<Flex vertical gap={12} style={{ padding: 16 }}>`
-  - [ ] 4.3 — Profile card: avatar (large emoji or initials circle), display name, currency preference
-  - [ ] 4.4 — Edit Profile button (navigate to `/profile/edit` or open modal — placeholder for Story 8.2)
-  - [ ] 4.5 — Settings card: Dark Mode toggle (read/write `themeSlice`), Notification preferences (placeholder for Story 8.3)
+- [x] Task 4: Create `Profile.jsx` component (AC: 1, 2, 3)
+  - [x] 4.1 — `features/profile/components/Profile.jsx` created
+  - [x] 4.2 — Layout: `<Flex vertical gap={12} style={{ padding: 16 }}>`
+  - [x] 4.3 — Profile card: emoji avatar in colored circle, display name, currency preference
+  - [x] 4.4 — Edit Profile button (inline edit mode implemented in Story 8.2)
+  - [x] 4.5 — Settings card: Dark Mode toggle + Streak Reminders toggle (implemented in Story 8.3); Recalculate Balances utility action
 
-- [ ] Task 5: Add route (AC: 1)
-  - [ ] 5.1 — Add `<Route path="/profile" component={Profile} />` in `App.jsx`
+- [x] Task 5: Add route (AC: 1)
+  - [x] 5.1 — `<Route path="/profile" component={Profile} />` confirmed in `App.jsx`
 
-- [ ] Task 6: Lint (AC: 5)
-  - [ ] 6.1 — Run `npm run lint` and fix any issues
+- [x] Task 6: Lint (AC: 5)
+  - [x] 6.1 — `npm run lint` passes 0 errors
 
 ## Dev Notes
 
@@ -125,18 +125,24 @@ anthropic/claude-sonnet-4-6
 ### Debug Log References
 
 ### Completion Notes List
-- **db.js**: Bumped version to 2, added `userProfile` table with id, displayName, avatar, currencyPref, theme, notificationPrefs
+- **db.js**: Added `userProfile` table (db at version 5 after all Phase 2 stories — note: original story targeted version 2 but subsequent stories correctly bumped further)
 - **profileSlice.js**: Created with initialState (displayName: 'User', avatar: '👤', currencyPref: 'IDR', notificationPrefs: { streakReminders: true }), reducers: `setProfile`, `updateProfile`
 - **store/index.js**: Added `profile: profileReducer`
-- **useLoadData.js**: Loads userProfile from IndexedDB on app start; creates default profile if none exists; parses notificationPrefs from JSON string if needed
-- **Profile.jsx**: Created with avatar display (emoji in colored circle), displayName, currency preference, Edit Profile button (placeholder for Story 8.2), Settings card with Dark Mode toggle (syncs with themeSlice) and Streak Reminders toggle (syncs with profileSlice)
-- **App.jsx**: Added `/profile` route
+- **useLoadData.js**: Loads userProfile from IndexedDB on app start; creates `DEFAULT_PROFILE` if none exists; parses notificationPrefs from JSON string if needed
+- **Profile.jsx**: Created with avatar display (emoji in colored circle), displayName, currency preference, Edit Profile button (inline edit mode, Story 8.2), Settings card with Dark Mode + Streak Reminders toggles (Story 8.3); includes undocumented "Recalculate Balances" utility using `Popconfirm`
+- **App.jsx**: `/profile` route confirmed present
 - **lint**: 0 errors
 
 ### File List
-- `hemat/src/shared/services/db.js` — MODIFIED (version 2, userProfile table)
+- `hemat/src/shared/services/db.js` — MODIFIED (userProfile table, version progressed to 5 by end of Phase 2)
 - `hemat/src/store/slices/profileSlice.js` — CREATED
 - `hemat/src/store/index.js` — MODIFIED (profileReducer)
 - `hemat/src/shared/hooks/useLoadData.js` — MODIFIED (load profile)
-- `hemat/src/features/profile/components/Profile.jsx` — CREATED
+- `hemat/src/features/profile/components/Profile.jsx` — CREATED; MODIFIED in code review (Fix button tap target)
 - `hemat/src/App.jsx` — MODIFIED (/profile route)
+
+### Code Review Fixes (2026-02-27)
+- [H1 FIXED] Checked all 6 tasks `[ ]` → `[x]` (story file)
+- [M1 FIXED] Added `style={{ minWidth: 44, minHeight: 44 }}` to "Fix" (Recalculate Balances) button in `Profile.jsx:259` — satisfies WCAG 2.5.5
+- [L1 NOTED] "Recalculate Balances" feature is undocumented across all 8.x stories — added mention to completion notes; feature is functionally correct
+- [L2 FIXED] Updated completion notes to reflect actual db version 5, not version 2

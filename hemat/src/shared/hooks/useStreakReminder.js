@@ -6,6 +6,7 @@ import { db } from '@/shared/services/db';
 export function useStreakReminder() {
   const dispatch = useDispatch();
   const transactions = useSelector(state => state.transactions.items);
+  const loading = useSelector(state => state.transactions.loading);
   const profile = useSelector(state => state.profile);
 
   useEffect(() => {
@@ -45,11 +46,11 @@ export function useStreakReminder() {
       dispatch(addNotification(notificationRecord));
     }
 
-    // Only run after transactions are loaded (not empty array on initial load)
-    if (transactions.length >= 0 && profile.id) {
+    // Only run after transactions have finished loading from IndexedDB
+    if (!loading && profile.id) {
       checkStreakReminder();
     }
-  }, [transactions, profile, dispatch]);
+  }, [transactions, loading, profile, dispatch]);
 }
 
 export default useStreakReminder;

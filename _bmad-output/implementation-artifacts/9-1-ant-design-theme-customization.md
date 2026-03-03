@@ -1,6 +1,6 @@
 # Story 9.1: Ant Design Theme Customization
 
-Status: review
+Status: done
 
 ## Story
 
@@ -133,17 +133,23 @@ anthropic/claude-sonnet-4-6
 - Verified `background-color: #242424` and `color-scheme: light dark` removed from `index.css` via grep ✓
 
 ### Completion Notes List
-- Created `src/shared/theme/tokens.js` with 10 design tokens (colorPrimary, colorSuccess, colorWarning, colorError, borderRadius, borderRadiusLG, fontSize, fontSizeLG, fontFamily, colorBgLayout, colorBgContainer, motionDurationMid, motionDurationSlow) — all fully JSDoc-documented
+- Created `src/shared/theme/tokens.js` with design tokens (colorPrimary, colorSuccess, colorWarning, colorError, borderRadius, borderRadiusLG, fontSize, fontSizeLG, fontFamily, motionDurationMid, motionDurationSlow) — all fully JSDoc-documented
 - Primary color set to `#0d9488` (teal-600) — professional finance app palette
 - `App.jsx` updated: `ConfigProvider` wraps `<Router>`, preserving `useLoadData` and `useBudgetAlerts` hook positions
 - `index.css` stripped of all Vite dark-mode defaults; now contains only browser resets and rendering quality hints
-- `BarChartOutlined` import removed from `App.jsx` (was unused) — ESLint clean
+- Note: `BarChartOutlined` is imported and actively used in `ALL_NAV_ITEMS` (insights nav entry) — not removed
 - No new npm dependencies required
 
+### Code Review Fixes (2026-02-27)
+- [H1 FIXED] Extracted `componentTokens` (Layout.headerBg, Menu.itemBg) from inline `MobileLayout` override into `src/shared/theme/tokens.js` — AC6 now satisfied; all theme overrides in one place
+- [H1 FIXED] Removed nested `<ConfigProvider theme={{ components: headerOverride }}>` from `MobileLayout`; `componentTokens` now wired at root `ConfigProvider` in `App()`
+- [L1 FIXED] Changed `size={240}` → `width={240}` on hamburger `<Drawer>` — `size` only accepts `"default"|"large"` string enum
+
 ### File List
-- `hemat/src/shared/theme/tokens.js` — CREATED
-- `hemat/src/App.jsx` — MODIFIED (ConfigProvider added, unused BarChartOutlined import removed)
+- `hemat/src/shared/theme/tokens.js` — CREATED; MODIFIED in code review (added `componentTokens` export)
+- `hemat/src/App.jsx` — MODIFIED (ConfigProvider added; further modified in code review: nested ConfigProvider removed, `componentTokens` wired at root, `Drawer width` prop fixed)
 - `hemat/src/index.css` — MODIFIED (Vite defaults stripped, clean reset applied)
 
 ### Change Log
 - 2026-02-18: Story 9.1 implemented — Ant Design theme customization via ConfigProvider + tokens.js + index.css cleanup
+- 2026-02-27: Code review — H1 fixed (AC6 violation: componentTokens extracted to tokens.js, nested ConfigProvider removed); L1 fixed (Drawer width prop); M2 completion notes corrected

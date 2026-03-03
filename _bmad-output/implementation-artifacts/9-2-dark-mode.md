@@ -1,6 +1,6 @@
 # Story 9.2: Dark Mode
 
-Status: review
+Status: done
 
 ## Story
 
@@ -185,10 +185,17 @@ anthropic/claude-sonnet-4-6
 - `ThemeToggle` uses `@/` absolute import for `toggleTheme` from slice; `App.jsx` uses relative imports (consistent with existing pattern in each file)
 
 ### File List
-- `hemat/src/store/slices/themeSlice.js` — CREATED
+- `hemat/src/store/slices/themeSlice.js` — CREATED; MODIFIED in code review (localStorage try/catch)
 - `hemat/src/store/index.js` — MODIFIED (theme reducer added)
-- `hemat/src/App.jsx` — MODIFIED (algorithm + ThemeToggle added)
-- `hemat/src/shared/components/ThemeToggle.jsx` — CREATED
+- `hemat/src/App.jsx` — MODIFIED (algorithm + ThemeToggle added); MODIFIED in code review (ThemeToggle always shown in collapsed sidebar)
+- `hemat/src/shared/components/ThemeToggle.jsx` — CREATED; MODIFIED in code review (aria-label, tap target)
+
+### Code Review Fixes (2026-02-27)
+- [H1 FIXED] Removed `{!collapsed && ...}` guard on `ThemeToggle` in `DesktopLayout` — toggle now always visible regardless of sidebar collapse state (`App.jsx:140`)
+- [M1 FIXED] Added `minWidth: 44, minHeight: 44` to `ThemeToggle` button — consistent WCAG tap target with all other buttons (`ThemeToggle.jsx`)
+- [L1 FIXED] Added `aria-label` to `ThemeToggle` alongside existing `title` — deduped string into `label` variable (`ThemeToggle.jsx`)
+- [L2 FIXED] Wrapped `localStorage` reads/writes in `getSavedMode()` helper and try/catch in reducer — resilient to `SecurityError` in restricted environments (`themeSlice.js`)
 
 ### Change Log
 - 2026-02-18: Story 9.2 implemented — dark mode via Redux themeSlice + Ant Design darkAlgorithm + ThemeToggle component
+- 2026-02-27: Code review — H1 fixed (ThemeToggle hidden in collapsed sidebar); M1 fixed (tap target); L1 fixed (aria-label); L2 fixed (localStorage try/catch)

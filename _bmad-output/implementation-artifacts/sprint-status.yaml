@@ -111,29 +111,29 @@ development_status:
   # ─────────────────────────────────────────────────────────────────────────
   # EPIC 9: UI Revamp & Polish — BACKLOG (implement FIRST in Phase 2)
   # ─────────────────────────────────────────────────────────────────────────
-  epic-9: in-progress
-  9-1-ant-design-theme-customization: review
-  9-2-dark-mode: review
-  9-3-navigation-redesign: review
-  9-4-dashboard-card-redesign: review
-  9-5-list-and-detail-card-redesign: review
-  9-6-mobile-ux-polish: review
+  epic-9: done
+  9-1-ant-design-theme-customization: done
+  9-2-dark-mode: done
+  9-3-navigation-redesign: done
+  9-4-dashboard-card-redesign: done
+  9-5-list-and-detail-card-redesign: done
+  9-6-mobile-ux-polish: done
   epic-9-retrospective: optional
 
   # ─────────────────────────────────────────────────────────────────────────
   # EPIC 8: User Profile — BACKLOG (implement SECOND in Phase 2)
   # ─────────────────────────────────────────────────────────────────────────
   epic-8: done
-  8-1-profile-screen: review
-  8-2-edit-profile: review
-  8-3-app-settings-on-profile: review
+  8-1-profile-screen: done
+  8-2-edit-profile: done
+  8-3-app-settings-on-profile: done
   epic-8-retrospective: optional
 
   # ─────────────────────────────────────────────────────────────────────────
   # EPIC 7: Notifications & Alerts — BACKLOG (implement THIRD in Phase 2)
   # ─────────────────────────────────────────────────────────────────────────
   epic-7: done
-  7-1-notification-center-ui: review
-  7-2-upgrade-budget-alerts: review
-  7-3-streak-reminder-notifications: review
+  7-1-notification-center-ui: done
+  7-2-upgrade-budget-alerts: done
+  7-3-streak-reminder-notifications: done
   epic-7-retrospective: optional

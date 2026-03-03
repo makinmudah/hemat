@@ -1,6 +1,6 @@
 # Story 9.4: Dashboard Card Redesign
 
-Status: review
+Status: done
 
 ## Story
 
@@ -20,36 +20,36 @@ so that I can instantly understand my financial status at a glance.
 
 ## Tasks / Subtasks
 
-- [ ] Task 1: Hero balance card (AC: 1, 6)
-  - [ ] 1.1 — Replace the plain `<Card><Statistic>` balance card with a styled card using `background: \`linear-gradient(135deg, ${token.colorPrimary}, ${token.colorPrimaryActive})\``
-  - [ ] 1.2 — Show balance amount in large white text (`fontSize: 32, fontWeight: 700, color: '#fff'`)
-  - [ ] 1.3 — Show subtitle: `{activeWallets.length} wallet{activeWallets.length !== 1 ? 's' : ''}` in semi-transparent white
-  - [ ] 1.4 — Show `WalletOutlined` icon top-right in white, `fontSize: 24`
+- [x] Task 1: Hero balance card (AC: 1, 6)
+  - [x] 1.1 — Replace the plain `<Card><Statistic>` balance card with a styled card using `background: \`linear-gradient(135deg, ${token.colorPrimary}, ${token.colorPrimaryActive})\``
+  - [x] 1.2 — Show balance amount in large white text (`fontSize: 32, fontWeight: 700, color: '#fff'`)
+  - [x] 1.3 — Show subtitle: `{activeWallets.length} wallet{activeWallets.length !== 1 ? 's' : ''}` in semi-transparent white
+  - [x] 1.4 — Show `WalletOutlined` icon top-right in white, `fontSize: 24`
 
-- [ ] Task 2: Income / Expense summary cards (AC: 2, 6)
-  - [ ] 2.1 — Render two equal-width cards side by side using `<Row gutter={12}><Col span={12}>`
-  - [ ] 2.2 — Each card has a `borderLeft: \`4px solid ${token.colorSuccess|colorError}\`` accent
-  - [ ] 2.3 — Label (`Text type="secondary"`, small) above the amount (`Text strong`, 16px)
-  - [ ] 2.4 — Prefix icon: `ArrowUpOutlined` (success color) for income, `ArrowDownOutlined` (error color) for expense
+- [x] Task 2: Income / Expense summary cards (AC: 2, 6)
+  - [x] 2.1 — Render two equal-width cards side by side using `<Row gutter={12}><Col span={12}>`
+  - [x] 2.2 — Each card has a `borderLeft: \`4px solid ${token.colorSuccess|colorError}\`` accent
+  - [x] 2.3 — Label (`Text type="secondary"`, small) above the amount (`Text strong`, 16px)
+  - [x] 2.4 — Prefix icon: `ArrowUpOutlined` (success color) for income, `ArrowDownOutlined` (error color) for expense
 
-- [ ] Task 3: Top Spending Categories card (AC: 3, 5, 6)
-  - [ ] 3.1 — Card `title` prop: "Top Spending" with `extra={<a onClick={() => history.push('/insights')}>View All</a>}`
-  - [ ] 3.2 — Keep existing category rows but improve: name left, amount right, progress bar below
-  - [ ] 3.3 — Last row should NOT have a bottom border (use `index < arr.length - 1` check)
-  - [ ] 3.4 — Empty state: centered `Text type="secondary"` with a wallet icon
+- [x] Task 3: Top Spending Categories card (AC: 3, 5, 6)
+  - [x] 3.1 — Card `title` prop: "Top Spending" with `extra={<a onClick={() => history.push('/insights')}>View All</a>}`
+  - [x] 3.2 — Keep existing category rows but improve: name left, amount right, progress bar below
+  - [x] 3.3 — Last row should NOT have a bottom border (use `index < arr.length - 1` check)
+  - [x] 3.4 — Empty state: centered `Text type="secondary"` with a wallet icon
 
-- [ ] Task 4: Recent Transactions card (AC: 4, 5, 6)
-  - [ ] 4.1 — Each transaction row: left = `Text strong` notes + `Text type="secondary"` category•wallet, right = signed amount
-  - [ ] 4.2 — Add `cursor: 'pointer'` and `onClick={() => history.push(\`/transactions/${item.id}\`)}` to each row
-  - [ ] 4.3 — Add `padding: '10px 0'` and `borderBottom` (except last row) via `token.colorBorderSecondary`
-  - [ ] 4.4 — Empty state: centered `Text type="secondary"`
+- [x] Task 4: Recent Transactions card (AC: 4, 5, 6)
+  - [x] 4.1 — Each transaction row: left = `Text strong` notes + `Text type="secondary"` category•wallet, right = signed amount
+  - [x] 4.2 — Add `cursor: 'pointer'` and `onClick={() => history.push(\`/transactions/${item.id}\`)}` to each row
+  - [x] 4.3 — Add `padding: '10px 0'` and `borderBottom` (except last row) via `token.colorBorderSecondary`
+  - [x] 4.4 — Empty state: centered `Text type="secondary"`
 
-- [ ] Task 5: Page wrapper spacing (AC: 5)
-  - [ ] 5.1 — Wrap all cards in `<Flex vertical gap={12} style={{ padding: '16px' }}>` instead of `<div style={{ padding: '0 16px' }}>`
-  - [ ] 5.2 — Remove individual `style={{ marginTop: 16 }}` from cards — gap handles spacing
+- [x] Task 5: Page wrapper spacing (AC: 5)
+  - [x] 5.1 — Wrap all cards in `<Flex vertical gap={12} style={{ padding: '16px' }}>` instead of `<div style={{ padding: '0 16px' }}>`
+  - [x] 5.2 — Remove individual `style={{ marginTop: 16 }}` from cards — gap handles spacing
 
-- [ ] Task 6: Lint (AC: 7)
-  - [ ] 6.1 — Run `npm run lint` and fix any issues
+- [x] Task 6: Lint (AC: 7)
+  - [x] 6.1 — Run `npm run lint` and fix any issues
 
 ## Dev Notes
 
@@ -122,7 +122,15 @@ anthropic/claude-sonnet-4-6
 - All colors via `token.*` — zero hardcoded hex values (except `'#fff'` / `rgba(255,255,255,...)` intentionally on the colored gradient hero card)
 
 ### File List
-- `hemat/src/features/dashboard/components/Dashboard.jsx` — MODIFIED (full card redesign)
+- `hemat/src/features/dashboard/components/Dashboard.jsx` — MODIFIED (full card redesign); MODIFIED in code review (Button import, View All link, keyboard access on rows, category spending time range, icon size)
+
+### Code Review Fixes (2026-02-27)
+- [H1 FIXED] Checked all 6 tasks `[ ]` → `[x]` — dev agent had implemented but never updated checkboxes (story file)
+- [M1 FIXED] Replaced bare `<a onClick>` with `<Button type="link">` for "View All →" — valid HTML, keyboard-activatable (`Dashboard.jsx:160`)
+- [M2 FIXED] Added `role="button"`, `tabIndex={0}`, `aria-label`, and `onKeyDown` to recent transaction rows — keyboard and screen reader accessible (`Dashboard.jsx`)
+- [L1 FIXED] `categorySpending` now uses `thisMonth` transactions instead of all-time — consistent with income/expense summary cards (`Dashboard.jsx:58`)
+- [L2 FIXED] `WalletOutlined fontSize: 28` → `24` per story spec task 1.4 (`Dashboard.jsx:114`)
 
 ### Change Log
 - 2026-02-18: Story 9.4 implemented — dashboard hero card, summary cards, spending & recent transaction cards redesigned
+- 2026-02-27: Code review — H1 fixed (all tasks checked); M1 fixed (View All link); M2 fixed (keyboard row access); L1 fixed (category spending time range); L2 fixed (icon size)

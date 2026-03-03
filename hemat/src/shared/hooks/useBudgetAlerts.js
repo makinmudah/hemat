@@ -27,8 +27,15 @@ export function useBudgetAlerts() {
         existingNotifications.map(n => n.key).filter(Boolean)
       );
 
+      // Scope spend to current month — budget is a monthly limit
+      const now = new Date();
+      const thisMonthTransactions = transactions.filter(t => {
+        const d = new Date(t.date);
+        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      });
+
       for (const category of expenseCategories) {
-        const spent = transactions
+        const spent = thisMonthTransactions
           .filter(t => t.categoryId === category.id)
           .reduce((sum, t) => sum + Math.abs(t.amount), 0);
 

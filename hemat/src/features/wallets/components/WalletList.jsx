@@ -172,8 +172,8 @@ export function WalletList() {
 
                 {/* Action buttons */}
                 <Flex gap={2}>
-                  <Button type="text" size="small" icon={<EditOutlined />} onClick={() => openEditModal(item)} />
-                  <Button type="text" size="small" icon={<InboxOutlined />} onClick={() => handleArchive(item)} title="Archive" />
+                  <Button type="text" size="small" icon={<EditOutlined />} onClick={() => openEditModal(item)} title="Edit wallet" aria-label="Edit wallet" style={{ minWidth: 44, minHeight: 44 }} />
+                  <Button type="text" size="small" icon={<InboxOutlined />} onClick={() => handleArchive(item)} title="Archive" aria-label="Archive wallet" style={{ minWidth: 44, minHeight: 44 }} />
                   <Button
                     type="text"
                     size="small"
@@ -182,6 +182,8 @@ export function WalletList() {
                     onClick={() => handleDelete(item)}
                     disabled={txCount > 0}
                     title={txCount > 0 ? 'Archive first — has transactions' : 'Delete wallet'}
+                    aria-label={txCount > 0 ? 'Archive first — has transactions' : 'Delete wallet'}
+                    style={{ minWidth: 44, minHeight: 44 }}
                   />
                 </Flex>
               </Flex>

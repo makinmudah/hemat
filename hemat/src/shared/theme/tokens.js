@@ -72,3 +72,19 @@ export const themeTokens = {
 };
 
 export default themeTokens;
+
+/**
+ * Component-level token overrides — single source of truth for component theming.
+ * Applied via <ConfigProvider theme={{ components: componentTokens }}> in App.jsx.
+ *
+ * Use 'transparent' so the dark/light algorithm controls actual background values —
+ * this keeps component overrides algorithm-aware without hardcoding hex colours.
+ *
+ * @type {import('antd').ThemeConfig['components']}
+ */
+export const componentTokens = {
+  /** Make Layout Header background transparent so algorithm-driven colorBgContainer shows through. */
+  Layout: { headerBg: 'transparent' },
+  /** Make Menu item background transparent — matches whatever container it sits in. */
+  Menu: { itemBg: 'transparent' },
+};

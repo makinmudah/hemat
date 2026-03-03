@@ -130,7 +130,11 @@ export function TransactionList() {
                 cursor: 'pointer',
                 borderRadius: token.borderRadius,
               }}
+              role="button"
+              tabIndex={0}
+              aria-label={`View transaction: ${item.notes || 'Transaction'}`}
               onClick={() => history.push(`/transactions/${item.id}`)}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') history.push(`/transactions/${item.id}`); }}
             >
               <Flex justify="space-between" align="flex-start" gap={12}>
                 {/* Left: details */}

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Card, Typography, Flex, Progress, Tag, Button, Modal, Form, Input, Select, message, theme } from 'antd';
-import { useHistory } from 'react-router-dom';
 import { PlusOutlined, EditOutlined, DeleteOutlined, InboxOutlined } from '@ant-design/icons';
 import { addCategory, updateCategory, deleteCategory } from '@/store/slices/categoriesSlice';
 import { db } from '@/shared/services/db';
@@ -10,7 +9,6 @@ const { Text } = Typography;
 
 export function CategoryList() {
   const { token } = theme.useToken();
-  const history = useHistory();
   const dispatch = useDispatch();
   const categories = useSelector(state => state.categories.items);
   const transactions = useSelector(state => state.transactions.items);
@@ -26,8 +24,15 @@ export function CategoryList() {
     }).format(amount);
   };
 
+  // Scope to current month so budget progress reflects monthly spend
+  const now = new Date();
+  const thisMonthTransactions = transactions.filter(t => {
+    const d = new Date(t.date);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  });
+
   const getSpentAmount = (categoryId) => {
-    return transactions
+    return thisMonthTransactions
       .filter(t => t.categoryId === categoryId)
       .reduce((sum, t) => sum + Math.abs(t.amount), 0);
   };
@@ -156,7 +161,7 @@ export function CategoryList() {
                   borderBottom: isLast ? 'none' : `1px solid ${token.colorBorderSecondary}`,
                 }}
               >
-                <div style={{ flex: 1, cursor: 'pointer', marginRight: 8 }} onClick={() => history.push(`/categories/${item.id}`)}>
+                <div style={{ flex: 1, marginRight: 8 }}>
                   <Flex justify="space-between" align="center" style={{ marginBottom: 2 }}>
                     <Text strong>{item.name}</Text>
                     {txCount > 0 && <Tag color="blue">{txCount} tx</Tag>}
@@ -189,6 +194,9 @@ export function CategoryList() {
                     size="small"
                     icon={<EditOutlined />}
                     onClick={() => openEditModal(item)}
+                    title="Edit category"
+                    aria-label="Edit category"
+                    style={{ minWidth: 44, minHeight: 44 }}
                   />
                   <Button
                     type="text"
@@ -196,6 +204,8 @@ export function CategoryList() {
                     icon={<InboxOutlined />}
                     onClick={() => handleArchive(item)}
                     title="Archive category"
+                    aria-label="Archive category"
+                    style={{ minWidth: 44, minHeight: 44 }}
                   />
                   <Button
                     type="text"
@@ -205,6 +215,8 @@ export function CategoryList() {
                     onClick={() => handleDelete(item)}
                     disabled={txCount > 0}
                     title={txCount > 0 ? 'Cannot delete category with transactions' : 'Delete category'}
+                    aria-label={txCount > 0 ? 'Cannot delete category with transactions' : 'Delete category'}
+                    style={{ minWidth: 44, minHeight: 44 }}
                   />
                 </Flex>
               </Flex>
@@ -236,10 +248,7 @@ export function CategoryList() {
                   borderBottom: isLast ? 'none' : `1px solid ${token.colorBorderSecondary}`,
                 }}
               >
-                <div
-                  style={{ flex: 1, cursor: 'pointer' }}
-                  onClick={() => history.push(`/categories/${item.id}`)}
-                >
+                <div style={{ flex: 1 }}>
                   <Flex align="center" gap={8}>
                     <Text strong>{item.name}</Text>
                     {txCount > 0 && <Tag color="green">{txCount} tx</Tag>}
@@ -251,6 +260,9 @@ export function CategoryList() {
                     size="small"
                     icon={<EditOutlined />}
                     onClick={() => openEditModal(item)}
+                    title="Edit category"
+                    aria-label="Edit category"
+                    style={{ minWidth: 44, minHeight: 44 }}
                   />
                   <Button
                     type="text"
@@ -258,6 +270,8 @@ export function CategoryList() {
                     icon={<InboxOutlined />}
                     onClick={() => handleArchive(item)}
                     title="Archive category"
+                    aria-label="Archive category"
+                    style={{ minWidth: 44, minHeight: 44 }}
                   />
                   <Button
                     type="text"
@@ -267,6 +281,8 @@ export function CategoryList() {
                     onClick={() => handleDelete(item)}
                     disabled={txCount > 0}
                     title={txCount > 0 ? 'Cannot delete category with transactions' : 'Delete category'}
+                    aria-label={txCount > 0 ? 'Cannot delete category with transactions' : 'Delete category'}
+                    style={{ minWidth: 44, minHeight: 44 }}
                   />
                 </Flex>
               </Flex>

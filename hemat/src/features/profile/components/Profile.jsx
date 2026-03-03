@@ -256,7 +256,7 @@ export function Profile() {
             okText="Recalculate"
             cancelText="Cancel"
           >
-            <Button size="small">Fix</Button>
+            <Button size="small" style={{ minWidth: 44, minHeight: 44 }}>Fix</Button>
           </Popconfirm>
         </Flex>
       </Card>

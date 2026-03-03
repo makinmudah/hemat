@@ -1,6 +1,6 @@
 # Story 8.3: App Settings on Profile
 
-Status: review
+Status: done
 
 ## Story
 
@@ -67,3 +67,8 @@ anthropic/claude-sonnet-4-6
 
 ### File List
 - No new files — settings implemented in Story 8.1
+
+### Code Review Fixes (2026-02-27)
+- All tasks already `[x]` ✅
+- All ACs verified: dark mode toggle dispatches `toggleTheme()` + persists to `db.userProfile` ✅; streak reminders toggle dispatches `updateProfile()` + persists to `db.userProfile` ✅
+- [L1 NOTED] `userProfile.theme` is written to IndexedDB on toggle but not read back on load — theme restoration relies on `localStorage` in `themeSlice`; acknowledged in Dev Notes as future enhancement

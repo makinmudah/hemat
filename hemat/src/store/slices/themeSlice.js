@@ -1,7 +1,15 @@
 import { createSlice } from '@reduxjs/toolkit';
 
+const getSavedMode = () => {
+  try {
+    return localStorage.getItem('hemat-theme-mode') || 'light';
+  } catch {
+    return 'light';
+  }
+};
+
 const initialState = {
-  mode: localStorage.getItem('hemat-theme-mode') || 'light',
+  mode: getSavedMode(),
 };
 
 const themeSlice = createSlice({
@@ -10,7 +18,11 @@ const themeSlice = createSlice({
   reducers: {
     toggleTheme: (state) => {
       state.mode = state.mode === 'light' ? 'dark' : 'light';
-      localStorage.setItem('hemat-theme-mode', state.mode);
+      try {
+        localStorage.setItem('hemat-theme-mode', state.mode);
+      } catch {
+        // localStorage unavailable (private browsing, restricted env) — in-memory only
+      }
     },
   },
 });

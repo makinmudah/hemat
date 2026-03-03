@@ -14,13 +14,16 @@ function ThemeToggle() {
 
   const isDark = mode === 'dark';
 
+  const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+
   return (
     <Button
       type="text"
       icon={isDark ? <SunOutlined /> : <MoonOutlined />}
       onClick={() => dispatch(toggleTheme())}
-      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      style={{ fontSize: 18 }}
+      title={label}
+      aria-label={label}
+      style={{ fontSize: 18, minWidth: 44, minHeight: 44 }}
     />
   );
 }

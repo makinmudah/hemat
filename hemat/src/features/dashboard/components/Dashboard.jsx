@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux';
 import { useHistory } from 'react-router-dom';
-import { Card, Row, Col, Typography, Flex, Progress, Skeleton, theme } from 'antd';
+import { Button, Card, Row, Col, Typography, Flex, Progress, Skeleton, theme } from 'antd';
 import { WalletOutlined, ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons';
 
 const { Text, Title } = Typography;
@@ -55,10 +55,11 @@ export function Dashboard() {
     .sort((a, b) => new Date(b.date) - new Date(a.date))
     .slice(0, 5);
 
+  // Use thisMonth for consistency with income/expense summary cards above
   const categorySpending = categories
     .filter(c => c.type === 'expense')
     .map(category => {
-      const spent = transactions
+      const spent = thisMonth
         .filter(t => t.categoryId === category.id)
         .reduce((sum, t) => sum + Math.abs(t.amount), 0);
       return { ...category, spent };
@@ -111,7 +112,7 @@ export function Dashboard() {
               {activeWallets.length} wallet{activeWallets.length !== 1 ? 's' : ''}
             </Text>
           </div>
-          <WalletOutlined style={{ fontSize: 28, color: 'rgba(255,255,255,0.55)' }} />
+          <WalletOutlined style={{ fontSize: 24, color: 'rgba(255,255,255,0.55)' }} />
         </Flex>
       </Card>
 
@@ -157,12 +158,14 @@ export function Dashboard() {
       <Card
         title="Top Spending"
         extra={
-          <a
+          <Button
+            type="link"
+            size="small"
             onClick={(e) => { e.stopPropagation(); history.push('/insights'); }}
-            style={{ color: token.colorPrimary, fontSize: 13 }}
+            style={{ padding: 0, fontSize: 13, height: 'auto' }}
           >
             View All →
-          </a>
+          </Button>
         }
         hoverable
         onClick={() => history.push('/insights')}
@@ -227,12 +230,16 @@ export function Dashboard() {
                 key={item.id}
                 justify="space-between"
                 align="center"
+                role="button"
+                tabIndex={0}
+                aria-label={`View transaction: ${item.notes || 'Transaction'}`}
                 style={{
                   padding: '10px 0',
                   borderBottom: isLast ? 'none' : `1px solid ${token.colorBorderSecondary}`,
                   cursor: 'pointer',
                 }}
                 onClick={() => history.push(`/transactions/${item.id}`)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') history.push(`/transactions/${item.id}`); }}
               >
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <Text strong style={{ display: 'block' }} ellipsis>

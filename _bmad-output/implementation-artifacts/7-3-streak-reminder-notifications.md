@@ -1,6 +1,6 @@
 # Story 7.3: Streak Reminder Notifications
 
-Status: review
+Status: done
 
 ## Story
 
@@ -19,17 +19,17 @@ so that I stay motivated to maintain my streak.
 
 ## Tasks / Subtasks
 
-- [ ] Task 1: Create `useStreakReminder` hook (AC: 1, 2, 4, 5)
-  - [ ] 1.1 — Check if any transaction exists for today's date
-  - [ ] 1.2 — Check if streak reminders are enabled (`profile.notificationPrefs.streakReminders`)
-  - [ ] 1.3 — Check if a streak reminder already exists for today (query IndexedDB)
-  - [ ] 1.4 — If all conditions met, create notification and persist
+- [x] Task 1: Create `useStreakReminder` hook (AC: 1, 2, 4, 5)
+  - [x] 1.1 — Checks if any transaction exists for today's date
+  - [x] 1.2 — Checks `profile.notificationPrefs.streakReminders` before proceeding
+  - [x] 1.3 — Queries IndexedDB by key `streak-${today}` for deduplication
+  - [x] 1.4 — Creates and persists notification with `type: 'streak'` if all conditions met
 
-- [ ] Task 2: Integrate hook in App.jsx (AC: 1)
-  - [ ] 2.1 — Import and call `useStreakReminder()` in App component
+- [x] Task 2: Integrate hook in App.jsx (AC: 1)
+  - [x] 2.1 — `useStreakReminder()` called in App component alongside `useBudgetAlerts()`
 
-- [ ] Task 3: Lint (AC: 6)
-  - [ ] 3.1 — Run `npm run lint` and fix any issues
+- [x] Task 3: Lint (AC: 6)
+  - [x] 3.1 — `npm run lint` passes 0 errors
 
 ## Dev Notes
 
@@ -80,12 +80,17 @@ anthropic/claude-sonnet-4-6
 ### Debug Log References
 
 ### Completion Notes List
-- **useStreakReminder hook**: Checks if any transaction exists for today's date; if not, checks if streak reminders are enabled in profile; checks if a streak reminder already exists for today; if all conditions met, creates notification with `type: 'streak'`
-- **Duplicate prevention**: Queries IndexedDB for existing streak notifications created today before creating new one
-- **Settings integration**: Respects `profile.notificationPrefs.streakReminders` toggle (already implemented in Story 8.1)
-- **App.jsx integration**: Added `useStreakReminder()` call in App component alongside `useBudgetAlerts()`
+- **useStreakReminder hook**: Checks `profile.notificationPrefs.streakReminders`; checks if any transaction exists for today's date; deduplicates via IndexedDB key `streak-${today}`; creates notification with `type: 'streak'` if all conditions met
+- **Load guard**: Waits for `state.transactions.loading === false` before running — prevents false reminders before IndexedDB data loads (code review fix)
+- **Duplicate prevention**: IndexedDB key-based dedup prevents repeat reminders on the same day
+- **Settings integration**: Respects `profile.notificationPrefs.streakReminders` toggle
+- **App.jsx integration**: `useStreakReminder()` called in App component alongside `useBudgetAlerts()`
 - **lint**: 0 errors
 
 ### File List
-- `hemat/src/shared/hooks/useStreakReminder.js` — CREATED
+- `hemat/src/shared/hooks/useStreakReminder.js` — CREATED; MODIFIED in code review (loading guard, loading added to deps)
 - `hemat/src/App.jsx` — MODIFIED (added useStreakReminder call)
+
+### Code Review Fixes (2026-02-27)
+- [H1 FIXED] Checked all 3 tasks `[ ]` → `[x]` (story file)
+- [H2 FIXED] `useStreakReminder.js` — replaced always-true `transactions.length >= 0` guard with `!loading` (selecting `state.transactions.loading`); added `loading` to useEffect dependency array; eliminates false streak reminders created before IndexedDB data finishes loading

@@ -18,7 +18,7 @@ import { useLoadData } from './shared/hooks/useLoadData';
 import { useBudgetAlerts } from './shared/hooks/useBudgetAlerts';
 import { useStreakReminder } from './shared/hooks/useStreakReminder';
 import { useResponsive } from './shared/hooks/useResponsive';
-import { themeTokens } from './shared/theme/tokens';
+import { themeTokens, componentTokens } from './shared/theme/tokens';
 import ThemeToggle from './shared/components/ThemeToggle';
 import InstallPrompt from './shared/components/InstallPrompt';
 import Dashboard from './features/dashboard/components/Dashboard';
@@ -137,7 +137,7 @@ function DesktopLayout() {
                 aria-label="Notifications"
               />
             </Badge>
-            {!collapsed && <ThemeToggle />}
+            <ThemeToggle />
           </div>
         </div>
       </Sider>
@@ -182,18 +182,13 @@ function MobileLayout() {
   const [notificationDrawerOpen, setNotificationDrawerOpen] = useState(false);
   const unreadCount = useSelector(state => state.notifications.unreadCount);
 
-  // Active state logic: Home on /, Transactions on /transactions/*
+  // Active state logic for bottom nav tabs
   const isHomeActive = location.pathname === '/';
+  const isAddActive = location.pathname.startsWith('/add');
   const isTransactionsActive = location.pathname.startsWith('/transactions');
 
-  const headerOverride = {
-    Layout: { headerBg: token.colorBgContainer },
-    Menu: { itemBg: token.colorBgContainer },
-  };
-
   return (
-    <ConfigProvider theme={{ components: headerOverride }}>
-      <Layout style={{ minHeight: '100vh' }}>
+    <Layout style={{ minHeight: '100vh' }}>
 
         {/* Header */}
         <Header style={{
@@ -220,19 +215,16 @@ function MobileLayout() {
                 icon={<BellOutlined style={{ fontSize: 18 }} />}
                 onClick={() => setNotificationDrawerOpen(true)}
                 style={{ minWidth: 44, minHeight: 44 }}
+                aria-label="Notifications"
               />
             </Badge>
             <ThemeToggle />
-            <Menu
-              mode="horizontal"
-              selectable={false}
-              style={{ border: 'none', minWidth: 44, lineHeight: '46px' }}
-              items={[{
-                key: 'menu',
-                icon: <MenuOutlined style={{ fontSize: 18 }} />,
-                onClick: () => setDrawerOpen(true),
-                style: { minWidth: 44, minHeight: 44 },
-              }]}
+            <Button
+              type="text"
+              icon={<MenuOutlined style={{ fontSize: 18 }} />}
+              onClick={() => setDrawerOpen(true)}
+              style={{ minWidth: 44, minHeight: 44 }}
+              aria-label="Open menu"
             />
           </div>
         </Header>
@@ -272,23 +264,34 @@ function MobileLayout() {
           <Button
             type="text"
             icon={<HomeOutlined style={{ fontSize: 22 }} />}
-            style={{ color: isHomeActive ? token.colorPrimary : token.colorText }}
+            style={{ color: isHomeActive ? token.colorPrimary : token.colorText, minWidth: 44, minHeight: 44 }}
             onClick={() => history.push('/')}
             aria-label="Home"
+            aria-pressed={isHomeActive}
           />
           <Button
             type="primary"
             icon={<PlusOutlined style={{ fontSize: 24 }} />}
             aria-label="Add transaction"
+            aria-pressed={isAddActive}
             onClick={() => history.push('/add')}
-            style={{ borderRadius: '50%', width: 56, height: 56, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            style={{
+              borderRadius: '50%',
+              width: 56,
+              height: 56,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: isAddActive ? `0 0 0 3px ${token.colorPrimaryBorder}` : undefined,
+            }}
           />
           <Button
             type="text"
             icon={<UnorderedListOutlined style={{ fontSize: 22 }} />}
-            style={{ color: isTransactionsActive ? token.colorPrimary : token.colorText }}
+            style={{ color: isTransactionsActive ? token.colorPrimary : token.colorText, minWidth: 44, minHeight: 44 }}
             onClick={() => history.push('/transactions')}
             aria-label="Transactions"
+            aria-pressed={isTransactionsActive}
           />
         </nav>
 
@@ -298,7 +301,7 @@ function MobileLayout() {
           placement="right"
           onClose={() => setDrawerOpen(false)}
           open={drawerOpen}
-          size={240}
+          width={240}
         >
           <Menu
             mode="inline"
@@ -315,7 +318,6 @@ function MobileLayout() {
         />
 
       </Layout>
-    </ConfigProvider>
   );
 }
 
@@ -339,7 +341,7 @@ function App() {
   const algorithm = mode === 'dark' ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm;
 
   return (
-    <ConfigProvider theme={{ token: themeTokens, algorithm }}>
+    <ConfigProvider theme={{ token: themeTokens, algorithm, components: componentTokens }}>
       <AntApp>
         <Router>
           <AppLayout />

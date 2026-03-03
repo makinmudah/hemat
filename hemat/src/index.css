@@ -108,9 +108,9 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Mobile: increase bottom padding to account for bottom nav */
+/* Mobile: increase bottom padding to account for bottom nav (~72px) + safe margin */
 @media (max-width: 767px) {
   .app-content-mobile {
-    padding-bottom: 70px;
+    padding-bottom: 80px;
   }
 }

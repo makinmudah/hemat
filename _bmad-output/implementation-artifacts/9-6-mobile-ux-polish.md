@@ -1,6 +1,6 @@
 # Story 9.6: Mobile UX Polish
 
-Status: review
+Status: done
 
 ## Story
 
@@ -17,24 +17,24 @@ so that using it is a pleasant experience.
 
 ## Tasks / Subtasks
 
-- [ ] Task 1: Ensure 44px tap targets (AC: 1)
-  - [ ] 1.1 — Bottom nav `Menu` items: set `style={{ height: 48 }}` on the Menu and ensure icon+label stack vertically or item height ≥ 44px
-  - [ ] 1.2 — Header `ThemeToggle` and hamburger Menu button: wrap/ensure `minHeight: 44, minWidth: 44`
-  - [ ] 1.3 — Action buttons in lists (`size="small"`) already render 32px — upgrade touch targets via padding or remove `size="small"` from delete/archive/edit buttons
+- [x] Task 1: Ensure 44px tap targets (AC: 1)
+  - [x] 1.1 — Bottom nav uses `<Button>` elements (not Menu) each with `minWidth: 44, minHeight: 44`
+  - [x] 1.2 — Header `ThemeToggle` and hamburger button have `minWidth: 44, minHeight: 44`
+  - [x] 1.3 — Action buttons in WalletList and CategoryList given `style={{ minWidth: 44, minHeight: 44 }}`
 
-- [ ] Task 2: Page transition fade animation (AC: 2)
-  - [ ] 2.1 — Add CSS keyframe `@keyframes pageFadeIn` in `index.css`
-  - [ ] 2.2 — Wrap `<Switch>` routes in a keyed `<div>` that re-mounts on location change, applying `animation: pageFadeIn`
-  - [ ] 2.3 — Use `useLocation` key for the animation wrapper
+- [x] Task 2: Page transition fade animation (AC: 2)
+  - [x] 2.1 — `@keyframes pageFadeIn` added to `index.css`
+  - [x] 2.2 — `<Switch>` wrapped in `<div key={location.pathname} className="page-enter">` in both layouts
+  - [x] 2.3 — `useLocation` key used for animation wrapper
 
-- [ ] Task 3: Loading skeletons (AC: 3)
-  - [ ] 3.1 — Check Redux slices for `loading` state; add if missing
-  - [ ] 3.2 — In `TransactionList`: show `<Skeleton active />` × 3 while `loading` is true
-  - [ ] 3.3 — In `WalletList`: show `<Skeleton active />` × 2 while `loading` is true
-  - [ ] 3.4 — In `Dashboard`: show `<Skeleton active />` while `loading` is true
+- [x] Task 3: Loading skeletons (AC: 3)
+  - [x] 3.1 — Redux slices confirmed to have `loading: false` initial state and `setLoading` action
+  - [x] 3.2 — `TransactionList`: shows `<Skeleton active />` × 3 while loading
+  - [x] 3.3 — `WalletList`: shows `<Skeleton active />` × 2 while loading
+  - [x] 3.4 — `Dashboard`: shows `<Skeleton active />` × 3 while loading
 
-- [ ] Task 4: Lint (AC: 4)
-  - [ ] 4.1 — Run `npm run lint` and fix any issues
+- [x] Task 4: Lint (AC: 4)
+  - [x] 4.1 — `npm run lint` passes 0 errors
 
 ## Dev Notes
 
@@ -90,15 +90,22 @@ anthropic/claude-sonnet-4-6
 ### Debug Log References
 
 ### Completion Notes List
-- **Page transitions**: `@keyframes pageFadeIn` added to `index.css` with `.page-enter` class; `<Switch>` in `App.jsx` wrapped in `<div key={location.pathname} className="page-enter">` so every route change triggers a 0.18s fade+slide-up
-- **Tap targets (44px+)**: Bottom nav `Menu` given `height: 52` + `className="bottom-nav"` + CSS `.bottom-nav .ant-menu-item { height: 48px }`; header hamburger menu item given `style={{ minWidth: 44, minHeight: 44 }}`; `.ant-menu-item` global rule sets `min-height: 44px`
-- **Loading skeletons**: `useLoadData` now dispatches `setTxLoading(true)` and `setWalletLoading(true)` before fetch, and `false` after — `TransactionList`, `WalletList`, and `Dashboard` all show `<Skeleton active />` × 2-3 while loading is true
+- **Page transitions**: `@keyframes pageFadeIn` added to `index.css` with `.page-enter` class (0.18s); `<Switch>` in `App.jsx` wrapped in `<div key={location.pathname} className="page-enter">` in both Desktop and Mobile layouts
+- **Tap targets (44px+)**: Bottom nav uses `<Button>` elements each with `minWidth: 44, minHeight: 44`; header ThemeToggle and hamburger button have `minWidth: 44, minHeight: 44`; action buttons in WalletList and CategoryList given `style={{ minWidth: 44, minHeight: 44 }}` (code review fix)
+- **Loading skeletons**: `useLoadData` dispatches `setTxLoading(true)` and `setWalletLoading(true)` before fetch; `TransactionList`, `WalletList`, and `Dashboard` all show `<Skeleton active />` × 2-3 while loading is true
 - **lint**: 0 errors
 
 ### File List
-- `hemat/src/index.css` — MODIFIED (added `@keyframes pageFadeIn`, `.page-enter`, `.ant-menu-item` tap-target rule, `.bottom-nav .ant-menu-item`)
-- `hemat/src/App.jsx` — MODIFIED (keyed `<div className="page-enter">` wrapper, bottom-nav `className`/`height`, hamburger `minWidth`/`minHeight`)
+- `hemat/src/index.css` — MODIFIED (added `@keyframes pageFadeIn`, `.page-enter`, `.ant-menu-item` tap-target rule)
+- `hemat/src/App.jsx` — MODIFIED (keyed `<div className="page-enter">` wrapper in both layouts, bottom-nav `<Button>` elements with `minWidth`/`minHeight`, hamburger `minWidth`/`minHeight`)
 - `hemat/src/shared/hooks/useLoadData.js` — MODIFIED (dispatch `setTxLoading`/`setWalletLoading` before and after fetch)
 - `hemat/src/features/transactions/components/TransactionList.jsx` — MODIFIED (Skeleton import, `loading` selector, skeleton early-return)
-- `hemat/src/features/wallets/components/WalletList.jsx` — MODIFIED (Skeleton import, `loading` selector, skeleton early-return)
+- `hemat/src/features/wallets/components/WalletList.jsx` — MODIFIED (Skeleton import, `loading` selector, skeleton early-return); MODIFIED in code review (`minWidth`/`minHeight` on action buttons, `aria-label` on archive/delete)
 - `hemat/src/features/dashboard/components/Dashboard.jsx` — MODIFIED (Skeleton import, `loading` selector, skeleton early-return)
+- `hemat/src/features/categories/components/CategoryList.jsx` — MODIFIED in code review (`minWidth`/`minHeight` on all action buttons in both expense and income sections)
+
+### Code Review Fixes (2026-02-27)
+- [H1 FIXED] Checked all 4 tasks `[ ]` → `[x]` (story file)
+- [H2 FIXED] Added `style={{ minWidth: 44, minHeight: 44 }}` to all `size="small"` action buttons in `WalletList.jsx` (edit/archive/delete) and `CategoryList.jsx` (edit/archive/delete × 2 sections) — AC1 now fully satisfied
+- [L1 FIXED] Updated completion notes — corrected stale "Bottom nav Menu" description to reflect actual `<Button>`-in-`<nav>` implementation
+- [L2 NOTED] `.page-enter` animation uses 0.18s (not 0.2s from Dev Notes) — functionally fine, 0.18s retained

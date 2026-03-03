@@ -1,6 +1,6 @@
 # Story 9.3: Navigation Redesign
 
-Status: review
+Status: done
 
 ## Story
 
@@ -165,7 +165,16 @@ anthropic/claude-sonnet-4-6
 - `SearchOutlined` removed; `WalletOutlined`, `AppstoreOutlined` retained for Drawer menu
 
 ### File List
-- `hemat/src/App.jsx` — MODIFIED (major refactor: header, drawer, 3-tab bottom nav, ThemeToggle migration)
+- `hemat/src/App.jsx` — MODIFIED (major refactor: header, drawer, 3-tab bottom nav, ThemeToggle migration); MODIFIED in code review (hamburger Button, bell aria-label, tap targets, isAddActive ring)
+- `hemat/src/index.css` — MODIFIED in code review (bottom nav clearance 70px → 80px)
+
+### Code Review Fixes (2026-02-27)
+- [H1 FIXED] Replaced `<Menu mode="horizontal" selectable={false}>` hamburger with `<Button type="text" aria-label="Open menu">` — correct ARIA role, no keyboard nav overhead (`App.jsx`)
+- [M1 FIXED] Added `aria-label="Notifications"` to mobile header bell button — matches desktop bell (`App.jsx`)
+- [M2 FIXED] Added `minWidth: 44, minHeight: 44` to Home and Transactions bottom-nav buttons — WCAG 2.5.5 tap targets (`App.jsx`)
+- [L1 FIXED] Added `isAddActive` state; FAB shows a `colorPrimaryBorder` ring when on `/add` route; all three tabs now have `aria-pressed` for screen readers (`App.jsx`)
+- [L2 FIXED] Increased `.app-content-mobile` `padding-bottom: 70px` → `80px` to fully clear 72px nav height (`index.css`)
 
 ### Change Log
 - 2026-02-18: Story 9.3 implemented — navigation redesign: fixed header + 3-tab bottom nav + right-side Drawer
+- 2026-02-27: Code review — H1 fixed (hamburger semantics); M1 fixed (bell aria-label); M2 fixed (tap targets); L1 fixed (Add active state); L2 fixed (content clearance)

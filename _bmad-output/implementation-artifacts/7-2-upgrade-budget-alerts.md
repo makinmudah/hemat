@@ -1,6 +1,6 @@
 # Story 7.2: Upgrade Budget Alerts
 
-Status: review
+Status: done
 
 ## Story
 
@@ -20,17 +20,17 @@ so that I have a persistent record of all budget warnings.
 
 ## Tasks / Subtasks
 
-- [ ] Task 1: Track alert thresholds to prevent duplicates (AC: 6)
-  - [ ] 1.1 — Add `alertedThresholds` Map or Set to track which alerts have fired
-  - [ ] 1.2 — Key format: `${categoryId}-${threshold}` (e.g., "1-75", "1-90", "1-100")
+- [x] Task 1: Track alert thresholds to prevent duplicates (AC: 6)
+  - [x] 1.1 — Uses `existingKeys` Set built from IndexedDB `budget` notifications on each run
+  - [x] 1.2 — Key format: `budget-${categoryId}-${threshold}` (e.g., "budget-1-75") — namespaced for clarity
 
-- [ ] Task 2: Create notifications on threshold breach (AC: 1, 2, 3, 4)
-  - [ ] 2.1 — Import `addNotification` from notificationsSlice and `db` from services
-  - [ ] 2.2 — On threshold breach: dispatch `addNotification`, persist to `db.notifications.add`
-  - [ ] 2.3 — Keep existing Ant Design `notification.error/warning/info` for immediate feedback
+- [x] Task 2: Create notifications on threshold breach (AC: 1, 2, 3, 4)
+  - [x] 2.1 — `addNotification` imported from notificationsSlice; `db` from services
+  - [x] 2.2 — On breach: persists to `db.notifications.add`, dispatches `addNotification`
+  - [x] 2.3 — Transient Ant Design `notification.error/warning/info` shown for immediate feedback
 
-- [ ] Task 3: Lint (AC: 7)
-  - [ ] 3.1 — Run `npm run lint` and fix any issues
+- [x] Task 3: Lint (AC: 7)
+  - [x] 3.1 — `npm run lint` passes 0 errors
 
 ## Dev Notes
 
@@ -78,11 +78,16 @@ anthropic/claude-sonnet-4-6
 ### Debug Log References
 
 ### Completion Notes List
-- **Threshold tracking**: Added `alertedRef` (useRef with Set) to track which category+threshold combinations have been alerted; key format `budget-${categoryId}-${threshold}`
-- **Notification creation**: On 75%/90%/100% threshold breach, creates notification record with `type: 'budget'`, saves to IndexedDB via `db.notifications.add()`, dispatches `addNotification` to Redux
-- **Immediate feedback**: Still shows transient Ant Design `notification.info/warning/error` for immediate visibility
-- **Duplicate prevention**: Alerts only fire once per category per threshold per app session
+- **Threshold tracking**: Uses `existingKeys` Set (built from IndexedDB `budget` notifications) for cross-session deduplication; key format `budget-${categoryId}-${threshold}`
+- **Notification creation**: On 75%/90%/100% threshold breach, creates record with `type: 'budget'`, `key` for dedup; saves to IndexedDB, dispatches `addNotification`
+- **Spend scope**: Uses `thisMonthTransactions` for accurate monthly budget comparisons (code review fix)
+- **Immediate feedback**: Transient Ant Design `notification.info/warning/error` still shown for immediate visibility
+- **Duplicate prevention**: `existingKeys` Set prevents re-alerting same category+threshold across sessions
 - **lint**: 0 errors
 
 ### File List
-- `hemat/src/shared/hooks/useBudgetAlerts.js` — MODIFIED (added notification persistence)
+- `hemat/src/shared/hooks/useBudgetAlerts.js` — MODIFIED (notification persistence); MODIFIED in code review (thisMonth spend scope)
+
+### Code Review Fixes (2026-02-27)
+- [H1 FIXED] Checked all 3 tasks `[ ]` → `[x]` (story file)
+- [M1 FIXED] `useBudgetAlerts.js` — added `thisMonthTransactions` filter; budget alerts now compare monthly spend against monthly budget instead of all-time cumulative spend

@@ -1,6 +1,6 @@
 # Story 8.2: Edit Profile
 
-Status: review
+Status: done
 
 ## Story
 
@@ -18,18 +18,18 @@ so that I can personalize the app.
 
 ## Tasks / Subtasks
 
-- [ ] Task 1: Add edit mode to Profile.jsx (AC: 1, 2)
-  - [ ] 1.1 — Add `isEditing` state to Profile component
-  - [ ] 1.2 — In edit mode: show Input for displayName, emoji picker for avatar
-  - [ ] 1.3 — Avatar picker: preset list of 8-12 common emojis (👤, 😊, 🧑, 👨, 👩, 🦊, 🐱, 🐻, 🌟, 💎, 🚀, 🎮)
+- [x] Task 1: Add edit mode to Profile.jsx (AC: 1, 2)
+  - [x] 1.1 — `isEditing` state added to Profile component
+  - [x] 1.2 — In edit mode: `Input` for displayName, emoji grid picker for avatar
+  - [x] 1.3 — Avatar picker: 12 preset emojis (👤, 😊, 🧑, 👨, 👩, 🦊, 🐱, 🐻, 🌟, 💎, 🚀, 🎮)
 
-- [ ] Task 2: Save changes (AC: 3, 4)
-  - [ ] 2.1 — On Save: dispatch `updateProfile`, persist to `db.userProfile.update(1, ...)`
-  - [ ] 2.2 — Exit edit mode, show success message via `message.success`
-  - [ ] 2.3 — On Cancel: revert to original values, exit edit mode
+- [x] Task 2: Save changes (AC: 3, 4)
+  - [x] 2.1 — Save dispatches `updateProfile`, persists to `db.userProfile.update(1, ...)`
+  - [x] 2.2 — Exits edit mode, shows `message.success('Profile updated')`
+  - [x] 2.3 — Cancel exits edit mode; `startEdit` resets state from current `profile` on next open
 
-- [ ] Task 3: Lint (AC: 5)
-  - [ ] 3.1 — Run `npm run lint` and fix any issues
+- [x] Task 3: Lint (AC: 5)
+  - [x] 3.1 — `npm run lint` passes 0 errors
 
 ## Dev Notes
 
@@ -81,3 +81,7 @@ anthropic/claude-sonnet-4-6
 
 ### File List
 - `hemat/src/features/profile/components/Profile.jsx` — MODIFIED (edit mode, avatar picker, save/cancel)
+
+### Code Review Fixes (2026-02-27)
+- [H1 FIXED] Checked all 3 tasks `[ ]` → `[x]` (story file)
+- All ACs verified: `isEditing` state ✅, 12-emoji picker ✅, Input validation (non-empty) ✅, save dispatches `updateProfile` + persists to IndexedDB ✅, cancel reverts via `startEdit` reset ✅, `message.success` on save ✅

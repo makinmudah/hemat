@@ -1,6 +1,6 @@
 # Story 9.5: List & Detail Card Redesign
 
-Status: review
+Status: done
 
 ## Story
 
@@ -20,34 +20,34 @@ so that I can scan information quickly on any screen.
 
 ## Tasks / Subtasks
 
-- [ ] Task 1: Redesign `TransactionList` (AC: 1, 5, 6)
-  - [ ] 1.1 — Replace page wrapper `<div style={{ padding: '0 16px' }}>` with `<Flex vertical gap={12} style={{ padding: 16 }}>`
-  - [ ] 1.2 — Move filter/sort controls out of the wrapping Card into a plain `<Card styles={{ body: { padding: '12px 16px' } }}>`
-  - [ ] 1.3 — Each transaction: `<Card styles={{ body: { padding: '12px 16px' } }} style={{ borderLeft: \`4px solid ${token.colorSuccess|colorError}\`, cursor: 'pointer' }}`
-  - [ ] 1.4 — Layout inside row: left = notes (strong) + category·wallet (secondary, 12px) + date (secondary, 11px) + Rate; right = signed amount (colorSuccess/colorError, 15px bold)
-  - [ ] 1.5 — Remove `size="small"` from transaction Cards — use `styles.body` padding instead
+- [x] Task 1: Redesign `TransactionList` (AC: 1, 5, 6)
+  - [x] 1.1 — Replace page wrapper `<div style={{ padding: '0 16px' }}>` with `<Flex vertical gap={12} style={{ padding: 16 }}>`
+  - [x] 1.2 — Move filter/sort controls out of the wrapping Card into a plain `<Card styles={{ body: { padding: '12px 16px' } }}>`
+  - [x] 1.3 — Each transaction: `<Card styles={{ body: { padding: '12px 16px' } }} style={{ borderLeft: \`4px solid ${token.colorSuccess|colorError}\`, cursor: 'pointer' }}`
+  - [x] 1.4 — Layout inside row: left = notes (strong) + category·wallet (secondary, 12px) + date (secondary, 11px) + Rate; right = signed amount (colorSuccess/colorError, 15px bold)
+  - [x] 1.5 — Remove `size="small"` from transaction Cards — use `styles.body` padding instead
 
-- [ ] Task 2: Redesign `TransactionDetail` (AC: 2, 6)
-  - [ ] 2.1 — Hero amount block: full-width `<Card style={{ borderLeft: \`4px solid ${color}\`, background: token.colorFillQuaternary }}>` with large amount (28px bold) and a `<Tag color="success|error">Income|Expense</Tag>`
-  - [ ] 2.2 — Detail rows: use `<Flex vertical gap={16}>` with each row as `<div><Text type="secondary" style={{ fontSize: 12 }}>Label</Text><Text style={{ fontSize: 15 }}>Value</Text></div>`
-  - [ ] 2.3 — Replace raw `<textarea>` with `<Input.TextArea rows={3} />` from antd
-  - [ ] 2.4 — Action buttons: `<Flex gap={8}>` at bottom, keep existing Edit/Save/Cancel/Delete logic
+- [x] Task 2: Redesign `TransactionDetail` (AC: 2, 6)
+  - [x] 2.1 — Hero amount block: full-width `<Card style={{ borderLeft: \`4px solid ${color}\`, background: token.colorFillQuaternary }}>` with large amount (28px bold) and a `<Tag color="success|error">Income|Expense</Tag>`
+  - [x] 2.2 — Detail rows: use `<Flex vertical gap={16}>` with each row as `<div><Text type="secondary" style={{ fontSize: 12 }}>Label</Text><Text style={{ fontSize: 15 }}>Value</Text></div>`
+  - [x] 2.3 — Replace raw `<textarea>` with `<Input.TextArea rows={3} />` from antd
+  - [x] 2.4 — Action buttons: `<Flex gap={8}>` at bottom, keep existing Edit/Save/Cancel/Delete logic
 
-- [ ] Task 3: Redesign `WalletList` rows (AC: 3, 5, 6)
-  - [ ] 3.1 — Wrap page in `<Flex vertical gap={12} style={{ padding: 16 }}>`
-  - [ ] 3.2 — Each wallet row: name (strong) left, balance (strong, colorPrimary, 16px) right; tx count Tag below name; action buttons in a `Flex gap={4}`
-  - [ ] 3.3 — No border on last wallet row (use `index` check)
-  - [ ] 3.4 — Add/Transfer buttons in a `<Flex gap={8} style={{ marginBottom: 12 }}>`
+- [x] Task 3: Redesign `WalletList` rows (AC: 3, 5, 6)
+  - [x] 3.1 — Wrap page in `<Flex vertical gap={12} style={{ padding: 16 }}>`
+  - [x] 3.2 — Each wallet row: name (strong) left, balance (strong, colorPrimary, 16px) right; tx count Tag below name; action buttons in a `Flex gap={4}`
+  - [x] 3.3 — No border on last wallet row (use `index` check)
+  - [x] 3.4 — Add/Transfer buttons in a `<Flex gap={8} style={{ marginBottom: 12 }}>`
 
-- [ ] Task 4: Redesign `CategoryList` rows (AC: 4, 5, 6)
-  - [ ] 4.1 — Wrap page in `<Flex vertical gap={12} style={{ padding: 16 }}>`
-  - [ ] 4.2 — Expense rows: name + tx tag left, action buttons right; budget progress bar + spent text below (full width)
-  - [ ] 4.3 — Income rows: name + tx tag left, action buttons right
-  - [ ] 4.4 — No border on last row of each section (use `index` check)
-  - [ ] 4.5 — Move "Add Category" button into a top `<Card>` header area or as card `extra`
+- [x] Task 4: Redesign `CategoryList` rows (AC: 4, 5, 6)
+  - [x] 4.1 — Wrap page in `<Flex vertical gap={12} style={{ padding: 16 }}>`
+  - [x] 4.2 — Expense rows: name + tx tag left, action buttons right; budget progress bar + spent text below (full width)
+  - [x] 4.3 — Income rows: name + tx tag left, action buttons right
+  - [x] 4.4 — No border on last row of each section (use `index` check)
+  - [x] 4.5 — Move "Add Category" button into a top `<Card>` header area or as card `extra`
 
-- [ ] Task 5: Lint (AC: 7)
-  - [ ] 5.1 — Run `npm run lint` and fix any issues
+- [x] Task 5: Lint (AC: 7)
+  - [x] 5.1 — Run `npm run lint` and fix any issues
 
 ## Dev Notes
 
@@ -121,7 +121,14 @@ anthropic/claude-sonnet-4-6
 - `npm run lint` passes 0 errors
 
 ### File List
-- `hemat/src/features/transactions/components/TransactionList.jsx` — MODIFIED
+- `hemat/src/features/transactions/components/TransactionList.jsx` — MODIFIED; MODIFIED in code review (keyboard access on cards)
 - `hemat/src/features/transactions/components/TransactionDetail.jsx` — MODIFIED (DetailRow moved outside, duplicate borderLeft removed)
-- `hemat/src/features/wallets/components/WalletList.jsx` — MODIFIED
-- `hemat/src/features/categories/components/CategoryList.jsx` — MODIFIED
+- `hemat/src/features/wallets/components/WalletList.jsx` — MODIFIED; MODIFIED in code review (edit button aria-label)
+- `hemat/src/features/categories/components/CategoryList.jsx` — MODIFIED; MODIFIED in code review (broken /categories/:id nav removed, useHistory removed, button aria-labels, thisMonth spending scope)
+
+### Code Review Fixes (2026-02-27)
+- [H1 FIXED] Checked all 5 tasks `[ ]` → `[x]` (story file)
+- [H2 FIXED] Removed `onClick={() => history.push('/categories/:id')}` and `cursor: 'pointer'` from expense and income category rows — route does not exist; removed now-unused `useHistory` import and `history` variable (`CategoryList.jsx`)
+- [M1 FIXED] Added `role="button"`, `tabIndex={0}`, `aria-label`, `onKeyDown` to each `<Card>` in TransactionList (`TransactionList.jsx`)
+- [M2 FIXED] Added `title` and `aria-label` to all icon-only edit/archive/delete buttons in WalletList and CategoryList
+- [L1 FIXED] `getSpentAmount` now uses `thisMonthTransactions` — budget progress bars reflect current-month spend (`CategoryList.jsx`)
