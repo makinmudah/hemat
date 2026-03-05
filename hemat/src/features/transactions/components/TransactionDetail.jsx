@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useParams, useHistory } from 'react-router-dom';
-import { Card, Button, Rate, message, Modal, Typography, Flex, theme, Input, Tag, InputNumber, Space } from 'antd';
-import { EditOutlined, DeleteOutlined, ArrowLeftOutlined, PlusOutlined, MinusCircleOutlined } from '@ant-design/icons';
+import { Card, Button, Rate, message, Modal, Typography, Flex, theme, Input, Tag, InputNumber, Space, Select } from 'antd';
+import { EditOutlined, DeleteOutlined, ArrowLeftOutlined, PlusOutlined, MinusCircleOutlined, CheckOutlined, CloseOutlined } from '@ant-design/icons';
 import { deleteTransaction, updateTransaction, setReceiptItems } from '@/store/slices/transactionsSlice';
 import { updateWallet } from '@/store/slices/walletsSlice';
 import { db } from '@/shared/services/db';
 
 const { Text } = Typography;
 
-// ── Reusable detail row ──────────────────────────────────────────────────────
 function DetailRow({ label, children }) {
   return (
     <div>
@@ -31,18 +30,76 @@ export function TransactionDetail() {
   const categories = useSelector(state => state.categories.items);
   const wallets = useSelector(state => state.wallets.items);
 
-  const [isEditMode, setIsEditMode] = useState(false);
-  const [editedNotes, setEditedNotes] = useState('');
-  const [editedRating, setEditedRating] = useState(0);
+  // ── Details edit mode (category, wallet, date, notes) ───────────────────
+  const [isDetailsEditMode, setIsDetailsEditMode] = useState(false);
+  const [editedFields, setEditedFields] = useState({});
 
+  const startDetailsEdit = () => {
+    setEditedFields({
+      categoryId: transaction.categoryId,
+      walletId: transaction.walletId,
+      date: transaction.date,
+      notes: transaction.notes || '',
+    });
+    setIsDetailsEditMode(true);
+  };
+
+  const handleSaveDetails = async () => {
+    const oldCategory = categories.find(c => c.id === transaction.categoryId);
+    const newCategory = categories.find(c => c.id === editedFields.categoryId);
+    const oldIsIncome = oldCategory?.type === 'income';
+    const newIsIncome = newCategory?.type === 'income';
+
+    // Flip amount sign if transaction type changed (expense ↔ income)
+    let newAmount = transaction.amount;
+    if (oldIsIncome !== newIsIncome) {
+      newAmount = newIsIncome ? Math.abs(transaction.amount) : -Math.abs(transaction.amount);
+    }
+
+    const walletChanged = editedFields.walletId !== transaction.walletId;
+
+    if (walletChanged) {
+      // Reverse old amount from old wallet
+      const oldWallet = wallets.find(w => w.id === transaction.walletId);
+      if (oldWallet) {
+        const oldWalletBalance = oldWallet.balance - transaction.amount;
+        await db.wallets.update(oldWallet.id, { balance: oldWalletBalance });
+        dispatch(updateWallet({ ...oldWallet, balance: oldWalletBalance }));
+      }
+      // Apply new amount to new wallet
+      const newWallet = wallets.find(w => w.id === editedFields.walletId);
+      if (newWallet) {
+        const newWalletBalance = newWallet.balance + newAmount;
+        await db.wallets.update(newWallet.id, { balance: newWalletBalance });
+        dispatch(updateWallet({ ...newWallet, balance: newWalletBalance }));
+      }
+    } else if (newAmount !== transaction.amount) {
+      // Same wallet but amount sign flipped — adjust balance diff
+      const wallet = wallets.find(w => w.id === transaction.walletId);
+      if (wallet) {
+        const newBalance = wallet.balance + (newAmount - transaction.amount);
+        await db.wallets.update(wallet.id, { balance: newBalance });
+        dispatch(updateWallet({ ...wallet, balance: newBalance }));
+      }
+    }
+
+    const updates = {
+      categoryId: editedFields.categoryId,
+      walletId: editedFields.walletId,
+      date: editedFields.date,
+      notes: editedFields.notes,
+      amount: newAmount,
+    };
+
+    await db.transactions.update(transaction.id, updates);
+    dispatch(updateTransaction({ ...transaction, ...updates }));
+    setIsDetailsEditMode(false);
+    message.success('Transaction updated');
+  };
+
+  // ── Items edit mode ──────────────────────────────────────────────────────
   const [isItemEditMode, setIsItemEditMode] = useState(false);
   const [editItems, setEditItems] = useState([]);
-
-  const startEdit = () => {
-    setEditedNotes(transaction.notes || '');
-    setEditedRating(transaction.rating || 0);
-    setIsEditMode(true);
-  };
 
   const startItemEdit = () => {
     setEditItems((transaction.items || []).map(item => ({ ...item })));
@@ -62,7 +119,6 @@ export function TransactionDetail() {
   };
 
   const handleSaveItems = async () => {
-    // Delete existing items and re-insert
     await db.receiptItems.where({ transactionId: transaction.id }).delete();
 
     let savedItems = [];
@@ -76,13 +132,11 @@ export function TransactionDetail() {
       const ids = await db.receiptItems.bulkAdd(itemsToAdd, { allKeys: true });
       savedItems = itemsToAdd.map((item, i) => ({ ...item, id: ids[i] }));
 
-      // Update transaction amount to items total
       const total = savedItems.reduce((sum, item) => sum + item.qty * item.unitPrice, 0);
       const isIncome = categories.find(c => c.id === transaction.categoryId)?.type === 'income';
       const newAmount = isIncome ? Math.abs(total) : -Math.abs(total);
       await db.transactions.update(transaction.id, { amount: newAmount });
 
-      // Update wallet balance
       const wallet = wallets.find(w => w.id === transaction.walletId);
       if (wallet) {
         const balanceDiff = newAmount - transaction.amount;
@@ -99,10 +153,40 @@ export function TransactionDetail() {
     message.success('Items updated');
   };
 
+  // ── Rating (auto-save on tap) ────────────────────────────────────────────
+  const handleRatingSave = async (value) => {
+    await db.transactions.update(transaction.id, { rating: value });
+    dispatch(updateTransaction({ ...transaction, rating: value }));
+  };
+
+  // ── Delete ───────────────────────────────────────────────────────────────
+  const handleDelete = () => {
+    Modal.confirm({
+      title: 'Delete Transaction',
+      content: 'This action cannot be undone.',
+      okText: 'Delete',
+      okType: 'danger',
+      cancelText: 'Cancel',
+      onOk: async () => {
+        await db.receiptItems.where({ transactionId: transaction.id }).delete();
+        const wallet = wallets.find(w => w.id === transaction.walletId);
+        if (wallet) {
+          const newBalance = wallet.balance - transaction.amount;
+          await db.wallets.update(wallet.id, { balance: newBalance });
+          dispatch(updateWallet({ ...wallet, balance: newBalance }));
+        }
+        await db.transactions.delete(transaction.id);
+        dispatch(deleteTransaction(transaction.id));
+        message.success('Transaction deleted');
+        history.push('/transactions');
+      },
+    });
+  };
+
   if (!transaction) {
     return (
       <Flex vertical gap={12} style={{ padding: 16 }}>
-        <Button icon={<ArrowLeftOutlined />} onClick={() => history.push('/transactions')}>
+        <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => history.push('/transactions')}>
           Back
         </Button>
         <Card><Text type="secondary">Transaction not found</Text></Card>
@@ -123,58 +207,54 @@ export function TransactionDetail() {
       minimumFractionDigits: 0,
     }).format(amount);
 
-  const handleDelete = () => {
-    Modal.confirm({
-      title: 'Delete Transaction',
-      content: 'Are you sure you want to delete this transaction?',
-      okText: 'Delete',
-      okType: 'danger',
-      onOk: async () => {
-        // Cascade delete receipt items
-        await db.receiptItems.where({ transactionId: transaction.id }).delete();
+  const editItemsTotal = editItems.reduce(
+    (sum, item) => sum + (parseFloat(item.qty) || 0) * (parseFloat(item.unitPrice) || 0), 0
+  );
 
-        // Reverse the transaction amount from wallet balance
-        const wallet = wallets.find(w => w.id === transaction.walletId);
-        if (wallet) {
-          const newBalance = wallet.balance - transaction.amount;
-          await db.wallets.update(wallet.id, { balance: newBalance });
-          dispatch(updateWallet({ ...wallet, balance: newBalance }));
-        }
-
-        await db.transactions.delete(transaction.id);
-        dispatch(deleteTransaction(transaction.id));
-        message.success('Transaction deleted');
-        history.push('/transactions');
-      },
-    });
-  };
-
-  const handleSaveEdit = async () => {
-    const updated = { ...transaction, notes: editedNotes, rating: editedRating };
-    await db.transactions.update(transaction.id, { notes: editedNotes, rating: editedRating });
-    dispatch(updateTransaction(updated));
-    setIsEditMode(false);
-    message.success('Transaction updated');
-  };
-
-  const editItemsTotal = editItems.reduce((sum, item) => sum + (parseFloat(item.qty) || 0) * (parseFloat(item.unitPrice) || 0), 0);
+  // Category options grouped by type for the edit select
+  const categoryOptions = [
+    {
+      label: 'Expense',
+      options: categories.filter(c => c.type === 'expense').map(c => ({ value: c.id, label: c.name })),
+    },
+    {
+      label: 'Income',
+      options: categories.filter(c => c.type === 'income').map(c => ({ value: c.id, label: c.name })),
+    },
+  ];
 
   return (
-    <Flex vertical gap={12} style={{ padding: 16 }}>
+    <Flex vertical gap={12} style={{ padding: 16, paddingBottom: isDetailsEditMode ? 100 : 16 }}>
 
-      {/* Back button */}
-      <div>
-        <Button icon={<ArrowLeftOutlined />} onClick={() => history.push('/transactions')}>
+      {/* ── Header: back + delete ────────────────────────────────────────── */}
+      <Flex align="center" justify="space-between">
+        <Button
+          type="text"
+          icon={<ArrowLeftOutlined />}
+          onClick={() => history.push('/transactions')}
+        >
           Back
         </Button>
-      </div>
+        <Button
+          type="text"
+          danger
+          icon={<DeleteOutlined />}
+          onClick={handleDelete}
+        >
+          Delete
+        </Button>
+      </Flex>
 
-      {/* ── Hero amount card ─────────────────────────────────────────────── */}
+      {/* ── Hero: amount + type tag + rating ─────────────────────────────── */}
       <Card
-        style={{ background: token.colorFillQuaternary, border: `1px solid ${token.colorBorderSecondary}`, borderLeft: `4px solid ${amountColor}` }}
+        style={{
+          background: token.colorFillQuaternary,
+          border: `1px solid ${token.colorBorderSecondary}`,
+          borderLeft: `4px solid ${amountColor}`,
+        }}
         styles={{ body: { padding: '16px 20px' } }}
       >
-        <Flex align="center" justify="space-between">
+        <Flex align="center" justify="space-between" style={{ marginBottom: 16 }}>
           <div>
             <Text type="secondary" style={{ fontSize: 12 }}>Amount</Text>
             <div style={{ fontSize: 28, fontWeight: 700, color: amountColor, lineHeight: 1.2 }}>
@@ -185,16 +265,28 @@ export function TransactionDetail() {
             {isIncome ? 'Income' : 'Expense'}
           </Tag>
         </Flex>
+
+        {/* Rating — always interactive, auto-saves on tap */}
+        <div>
+          <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }}>
+            Rating
+          </Text>
+          <Rate
+            value={transaction.rating || 0}
+            onChange={handleRatingSave}
+            style={{ fontSize: 24 }}
+          />
+        </div>
       </Card>
 
-      {/* ── Receipt items card ───────────────────────────────────────────── */}
+      {/* ── Receipt items ─────────────────────────────────────────────────── */}
       <Card
         title="Items"
         styles={{ body: { padding: '12px 20px' } }}
         extra={
           !isItemEditMode && (
             <Button size="small" icon={<EditOutlined />} onClick={startItemEdit}>
-              Edit Items
+              Edit
             </Button>
           )
         }
@@ -207,21 +299,21 @@ export function TransactionDetail() {
                   placeholder="Item name"
                   value={item.name}
                   onChange={(e) => updateEditItem(index, 'name', e.target.value)}
-                  style={{ width: 150 }}
+                  style={{ width: 140 }}
                 />
                 <InputNumber
                   placeholder="Qty"
                   min={1}
                   value={item.qty}
                   onChange={(v) => updateEditItem(index, 'qty', v)}
-                  style={{ width: 70 }}
+                  style={{ width: 60 }}
                 />
                 <InputNumber
                   placeholder="Unit price"
                   min={0}
                   value={item.unitPrice}
                   onChange={(v) => updateEditItem(index, 'unitPrice', v)}
-                  style={{ width: 120 }}
+                  style={{ width: 100 }}
                 />
                 <MinusCircleOutlined onClick={() => removeEditItem(index)} />
               </Space>
@@ -255,69 +347,100 @@ export function TransactionDetail() {
             </div>
           </Flex>
         ) : (
-          <Button
-            type="dashed"
-            icon={<PlusOutlined />}
-            block
-            onClick={startItemEdit}
-          >
+          <Button type="dashed" icon={<PlusOutlined />} block onClick={startItemEdit}>
             Add Items
           </Button>
         )}
       </Card>
 
-      {/* ── Detail rows ──────────────────────────────────────────────────── */}
-      <Card styles={{ body: { padding: '16px 20px' } }}>
+      {/* ── Detail rows ───────────────────────────────────────────────────── */}
+      <Card
+        styles={{ body: { padding: '16px 20px' } }}
+        extra={
+          !isDetailsEditMode && (
+            <Button size="small" icon={<EditOutlined />} onClick={startDetailsEdit}>
+              Edit
+            </Button>
+          )
+        }
+      >
         <Flex vertical gap={16}>
           <DetailRow label="Category">
-            <Text style={{ fontSize: 15 }}>{category?.name || 'Unknown'}</Text>
-          </DetailRow>
-
-          <DetailRow label="Wallet">
-            <Text style={{ fontSize: 15 }}>{wallet?.name || 'Unknown'}</Text>
-          </DetailRow>
-
-          <DetailRow label="Date">
-            <Text style={{ fontSize: 15 }}>{transaction.date}</Text>
-          </DetailRow>
-
-          <DetailRow label="Notes">
-            {isEditMode ? (
-              <Input.TextArea
-                rows={3}
-                value={editedNotes}
-                onChange={(e) => setEditedNotes(e.target.value)}
-                style={{ marginTop: 4 }}
+            {isDetailsEditMode ? (
+              <Select
+                value={editedFields.categoryId}
+                onChange={(v) => setEditedFields(f => ({ ...f, categoryId: v }))}
+                options={categoryOptions}
+                style={{ width: '100%', marginTop: 4 }}
               />
             ) : (
-              <Text style={{ fontSize: 15 }}>{transaction.notes || '—'}</Text>
+              <Text style={{ fontSize: 15 }}>{category?.name || 'Unknown'}</Text>
             )}
           </DetailRow>
 
-          <DetailRow label="Rating">
-            {isEditMode ? (
-              <Rate value={editedRating} onChange={setEditedRating} />
+          <DetailRow label="Wallet">
+            {isDetailsEditMode ? (
+              <Select
+                value={editedFields.walletId}
+                onChange={(v) => setEditedFields(f => ({ ...f, walletId: v }))}
+                options={wallets.map(w => ({ value: w.id, label: w.name }))}
+                style={{ width: '100%', marginTop: 4 }}
+              />
             ) : (
-              <Rate disabled value={transaction.rating || 0} />
+              <Text style={{ fontSize: 15 }}>{wallet?.name || 'Unknown'}</Text>
+            )}
+          </DetailRow>
+
+          <DetailRow label="Date">
+            {isDetailsEditMode ? (
+              <Input
+                type="date"
+                value={editedFields.date}
+                onChange={(e) => setEditedFields(f => ({ ...f, date: e.target.value }))}
+                style={{ marginTop: 4 }}
+              />
+            ) : (
+              <Text style={{ fontSize: 15 }}>{transaction.date}</Text>
+            )}
+          </DetailRow>
+
+          <DetailRow label="Notes">
+            {isDetailsEditMode ? (
+              <Input.TextArea
+                rows={3}
+                value={editedFields.notes}
+                onChange={(e) => setEditedFields(f => ({ ...f, notes: e.target.value }))}
+                style={{ marginTop: 4 }}
+              />
+            ) : (
+              <Text style={{ fontSize: 15 }}>{transaction.notes || <Text type="secondary">—</Text>}</Text>
             )}
           </DetailRow>
         </Flex>
       </Card>
 
-      {/* ── Action buttons ───────────────────────────────────────────────── */}
-      <Flex gap={8}>
-        {isEditMode ? (
-          <>
-            <Button type="primary" onClick={handleSaveEdit}>Save</Button>
-            <Button onClick={() => setIsEditMode(false)}>Cancel</Button>
-          </>
-        ) : (
-          <>
-            <Button icon={<EditOutlined />} onClick={startEdit}>Edit</Button>
-            <Button icon={<DeleteOutlined />} danger onClick={handleDelete}>Delete</Button>
-          </>
-        )}
-      </Flex>
+      {/* ── Fixed save/cancel bar — details edit mode ────────────────────── */}
+      {isDetailsEditMode && (
+        <div style={{
+          position: 'fixed',
+          bottom: 'calc(80px + env(safe-area-inset-bottom, 0px))',
+          left: 0,
+          right: 0,
+          padding: '12px 16px',
+          background: token.colorBgContainer,
+          borderTop: `1px solid ${token.colorBorderSecondary}`,
+          zIndex: 1001,
+          display: 'flex',
+          gap: 8,
+        }}>
+          <Button type="primary" block icon={<CheckOutlined />} onClick={handleSaveDetails}>
+            Save Changes
+          </Button>
+          <Button block icon={<CloseOutlined />} onClick={() => setIsDetailsEditMode(false)}>
+            Cancel
+          </Button>
+        </div>
+      )}
 
     </Flex>
   );

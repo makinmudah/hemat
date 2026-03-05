@@ -119,7 +119,7 @@ export function Insights() {
               <Flex key={item.id} vertical style={{ padding: '12px 0', borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
                 <Flex justify="space-between" align="center">
                   <Text strong>{item.name}</Text>
-                  <Text>{formatCurrency(item.spent)} ({item.percentage.toFixed(1)}%)</Text>
+                  <Text>{formatCurrency(item.spent)} ({item.percentage.toFixed(2)}%)</Text>
                 </Flex>
                 <Progress 
                   percent={item.percentage} 
@@ -143,7 +143,8 @@ export function Insights() {
             const spent = transactions
               .filter(t => t.categoryId === category.id)
               .reduce((sum, t) => sum + Math.abs(t.amount), 0);
-            const percentage = Math.min((spent / category.budget) * 100, 100);
+            const rawPercentage = (spent / category.budget) * 100;
+            const percentage = Math.min(rawPercentage, 100);
             const isOverBudget = spent > category.budget;
 
             return (
@@ -151,13 +152,14 @@ export function Insights() {
                 <Flex justify="space-between" align="center">
                   <Text strong>{category.name}</Text>
                   <Text type={isOverBudget ? 'danger' : 'secondary'}>
-                    {formatCurrency(spent)} / {formatCurrency(category.budget)}
+                    {formatCurrency(spent)} / {formatCurrency(category.budget)} ({rawPercentage.toFixed(2)}%)
                   </Text>
                 </Flex>
-                <Progress 
-                  percent={percentage} 
-                  size="small" 
+                <Progress
+                  percent={percentage}
+                  size="small"
                   status={isOverBudget ? 'exception' : 'normal'}
+                  showInfo={false}
                   style={{ marginTop: 4 }}
                 />
               </Flex>
