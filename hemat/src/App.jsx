@@ -1,5 +1,14 @@
-import { useState } from 'react';
-import { ConfigProvider, Layout, Menu, Drawer, Badge, Button, theme as antdTheme, App as AntApp } from 'antd';
+import { useState } from "react";
+import {
+  ConfigProvider,
+  Layout,
+  Menu,
+  Drawer,
+  Badge,
+  Button,
+  theme as antdTheme,
+  App as AntApp,
+} from "antd";
 import {
   HomeOutlined,
   PlusCircleOutlined,
@@ -11,45 +20,56 @@ import {
   UserOutlined,
   MenuOutlined,
   BellOutlined,
-} from '@ant-design/icons';
-import { BrowserRouter as Router, Route, Switch, Redirect, useHistory, useLocation } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import { useLoadData } from './shared/hooks/useLoadData';
-import { useBudgetAlerts } from './shared/hooks/useBudgetAlerts';
-import { useStreakReminder } from './shared/hooks/useStreakReminder';
-import { useResponsive } from './shared/hooks/useResponsive';
-import { themeTokens, componentTokens } from './shared/theme/tokens';
-import ThemeToggle from './shared/components/ThemeToggle';
-import InstallPrompt from './shared/components/InstallPrompt';
-import Dashboard from './features/dashboard/components/Dashboard';
-import TransactionList from './features/transactions/components/TransactionList';
-import TransactionDetail from './features/transactions/components/TransactionDetail';
-import AddTransaction from './features/transactions/components/AddTransaction';
-import WalletList from './features/wallets/components/WalletList';
-import CategoryList from './features/categories/components/CategoryList';
-import Insights from './features/insights/components/Insights';
-import Profile from './features/profile/components/Profile';
-import NotificationCenter from './features/notifications/components/NotificationCenter';
+} from "@ant-design/icons";
+import {
+  BrowserRouter as Router,
+  Route,
+  Switch,
+  Redirect,
+  useHistory,
+  useLocation,
+} from "react-router-dom";
+import { useSelector } from "react-redux";
+import { useLoadData } from "./shared/hooks/useLoadData";
+import { useBudgetAlerts } from "./shared/hooks/useBudgetAlerts";
+import { useStreakReminder } from "./shared/hooks/useStreakReminder";
+import { useResponsive } from "./shared/hooks/useResponsive";
+import { themeTokens, componentTokens } from "./shared/theme/tokens";
+import ThemeToggle from "./shared/components/ThemeToggle";
+import InstallPrompt from "./shared/components/InstallPrompt";
+import Dashboard from "./features/dashboard/components/Dashboard";
+import TransactionList from "./features/transactions/components/TransactionList";
+import TransactionDetail from "./features/transactions/components/TransactionDetail";
+import AddTransaction from "./features/transactions/components/AddTransaction";
+import WalletList from "./features/wallets/components/WalletList";
+import CategoryList from "./features/categories/components/CategoryList";
+import Insights from "./features/insights/components/Insights";
+import Profile from "./features/profile/components/Profile";
+import NotificationCenter from "./features/notifications/components/NotificationCenter";
 
 const { Header, Content, Sider } = Layout;
 
 // ── All navigation items (merged for desktop sidebar) ──────────────────────────
 const ALL_NAV_ITEMS = [
-  { key: '/', icon: <HomeOutlined />, label: 'Home' },
-  { key: '/add', icon: <PlusCircleOutlined />, label: 'Add' },
-  { key: '/transactions', icon: <UnorderedListOutlined />, label: 'Transactions' },
-  { key: '/wallets', icon: <WalletOutlined />, label: 'Wallets' },
-  { key: '/categories', icon: <AppstoreOutlined />, label: 'Categories' },
-  { key: '/insights', icon: <BarChartOutlined />, label: 'Insights' },
-  { key: '/profile', icon: <UserOutlined />, label: 'Profile' },
+  { key: "/", icon: <HomeOutlined />, label: "Home" },
+  { key: "/add", icon: <PlusCircleOutlined />, label: "Add" },
+  {
+    key: "/transactions",
+    icon: <UnorderedListOutlined />,
+    label: "Transactions",
+  },
+  { key: "/wallets", icon: <WalletOutlined />, label: "Wallets" },
+  { key: "/categories", icon: <AppstoreOutlined />, label: "Categories" },
+  { key: "/insights", icon: <BarChartOutlined />, label: "Insights" },
+  { key: "/profile", icon: <UserOutlined />, label: "Profile" },
 ];
 
 // ── Secondary nav items for mobile drawer ──────────────────────────────────────
 const DRAWER_ITEMS = [
-  { key: '/wallets', icon: <WalletOutlined />, label: 'Wallets' },
-  { key: '/categories', icon: <AppstoreOutlined />, label: 'Categories' },
-  { key: '/insights', icon: <BarChartOutlined />, label: 'Insights' },
-  { key: '/profile', icon: <UserOutlined />, label: 'Profile' },
+  { key: "/wallets", icon: <WalletOutlined />, label: "Wallets" },
+  { key: "/categories", icon: <AppstoreOutlined />, label: "Categories" },
+  { key: "/insights", icon: <BarChartOutlined />, label: "Insights" },
+  { key: "/profile", icon: <UserOutlined />, label: "Profile" },
 ];
 
 // ── Desktop Layout: Sidebar + Centered Content ─────────────────────────────────
@@ -59,22 +79,22 @@ function DesktopLayout() {
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
   const [notificationDrawerOpen, setNotificationDrawerOpen] = useState(false);
-  const unreadCount = useSelector(state => state.notifications.unreadCount);
+  const unreadCount = useSelector((state) => state.notifications.unreadCount);
 
   const getCurrentKey = () => {
     const path = location.pathname;
-    if (path === '/') return '/';
-    if (path.startsWith('/transactions')) return '/transactions';
-    if (path.startsWith('/add')) return '/add';
-    if (path.startsWith('/wallets')) return '/wallets';
-    if (path.startsWith('/categories')) return '/categories';
-    if (path.startsWith('/insights')) return '/insights';
-    if (path.startsWith('/profile')) return '/profile';
-    return '/';
+    if (path === "/") return "/";
+    if (path.startsWith("/transactions")) return "/transactions";
+    if (path.startsWith("/add")) return "/add";
+    if (path.startsWith("/wallets")) return "/wallets";
+    if (path.startsWith("/categories")) return "/categories";
+    if (path.startsWith("/insights")) return "/insights";
+    if (path.startsWith("/profile")) return "/profile";
+    return "/";
   };
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
+    <Layout style={{ minHeight: "100vh" }}>
       <Sider
         collapsible
         collapsed={collapsed}
@@ -89,19 +109,34 @@ function DesktopLayout() {
         }}
       >
         {/* Flex container for sidebar content */}
-        <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            minHeight: "100%",
+          }}
+        >
           {/* App branding */}
-          <div style={{
-            height: 48,
-            flexShrink: 0,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: collapsed ? 'center' : 'flex-start',
-            padding: collapsed ? 0 : '0 16px',
-            borderBottom: `1px solid ${token.colorBorderSecondary}`,
-          }}>
-            <span style={{ fontSize: 20, fontWeight: 700, color: token.colorText, whiteSpace: 'nowrap' }}>
-              {collapsed ? 'H' : 'hemat'}
+          <div
+            style={{
+              height: 48,
+              flexShrink: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: collapsed ? "center" : "flex-start",
+              padding: collapsed ? 0 : "0 16px",
+              borderBottom: `1px solid ${token.colorBorderSecondary}`,
+            }}
+          >
+            <span
+              style={{
+                fontSize: 20,
+                fontWeight: 700,
+                color: token.colorText,
+                whiteSpace: "nowrap",
+              }}
+            >
+              {collapsed ? "H" : "hemat"}
             </span>
           </div>
 
@@ -110,7 +145,7 @@ function DesktopLayout() {
             mode="inline"
             selectedKeys={[getCurrentKey()]}
             onClick={({ key }) => history.push(key)}
-            style={{ border: 'none', marginTop: 8 }}
+            style={{ border: "none", marginTop: 8 }}
             items={ALL_NAV_ITEMS}
           />
 
@@ -118,16 +153,18 @@ function DesktopLayout() {
           <div style={{ flex: 1 }} />
 
           {/* Bottom controls: notification bell + theme toggle */}
-          <div style={{
-            flexShrink: 0,
-            padding: '8px 0',
-            marginBottom: 4,
-            borderTop: `1px solid ${token.colorBorderSecondary}`,
-            display: 'flex',
-            justifyContent: collapsed ? 'center' : 'flex-start',
-            gap: collapsed ? 0 : 8,
-            paddingLeft: collapsed ? 0 : 16,
-          }}>
+          <div
+            style={{
+              flexShrink: 0,
+              padding: "8px 0",
+              marginBottom: 4,
+              borderTop: `1px solid ${token.colorBorderSecondary}`,
+              display: "flex",
+              justifyContent: collapsed ? "center" : "flex-start",
+              gap: collapsed ? 0 : 8,
+              paddingLeft: collapsed ? 0 : 16,
+            }}
+          >
             <Badge count={unreadCount} size="small" offset={[-2, 2]}>
               <Button
                 type="text"
@@ -145,7 +182,7 @@ function DesktopLayout() {
       {/* Content */}
       <Content
         className="app-content-with-sider"
-        style={{ marginLeft: collapsed ? 80 : 200, minHeight: '100vh' }}
+        style={{ marginLeft: collapsed ? 80 : 200, minHeight: "100vh" }}
       >
         <div className="desktop-content-container">
           <div key={location.pathname} className="page-enter">
@@ -180,155 +217,177 @@ function MobileLayout() {
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [notificationDrawerOpen, setNotificationDrawerOpen] = useState(false);
-  const unreadCount = useSelector(state => state.notifications.unreadCount);
+  const unreadCount = useSelector((state) => state.notifications.unreadCount);
 
   // Active state logic for bottom nav tabs
-  const isHomeActive = location.pathname === '/';
-  const isAddActive = location.pathname.startsWith('/add');
-  const isTransactionsActive = location.pathname.startsWith('/transactions');
+  const isHomeActive = location.pathname === "/";
+  const isAddActive = location.pathname.startsWith("/add");
+  const isTransactionsActive = location.pathname.startsWith("/transactions");
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-
-        {/* Header */}
-        <Header style={{
-          position: 'fixed',
+    <Layout style={{ minHeight: "100vh" }}>
+      {/* Header */}
+      <Header
+        style={{
+          position: "fixed",
           top: 0,
-          width: '100%',
+          width: "100%",
           zIndex: 1002,
           height: 48,
-          lineHeight: '48px',
-          padding: '0 16px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
+          lineHeight: "48px",
+          padding: "0 16px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          background: token.colorBgContainer,
           borderBottom: `1px solid ${token.colorBorderSecondary}`,
-        }}>
-          <span style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.5px', color: token.colorText }}>
-            hemat
-          </span>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <Badge count={unreadCount} size="small" offset={[-2, 2]}>
-              <Button
-                type="text"
-                icon={<BellOutlined style={{ fontSize: 18 }} />}
-                onClick={() => setNotificationDrawerOpen(true)}
-                style={{ minWidth: 44, minHeight: 44 }}
-                aria-label="Notifications"
-              />
-            </Badge>
-            <ThemeToggle />
-            <Button
-              type="text"
-              icon={<MenuOutlined style={{ fontSize: 18 }} />}
-              onClick={() => setDrawerOpen(true)}
-              style={{ minWidth: 44, minHeight: 44 }}
-              aria-label="Open menu"
-            />
-          </div>
-        </Header>
-
-        {/* Content */}
-        <Content style={{ padding: '0', marginTop: 48 }} className="app-content-mobile">
-          <div key={location.pathname} className="page-enter">
-            <Switch>
-              <Route exact path="/" component={Dashboard} />
-              <Route exact path="/transactions" component={TransactionList} />
-              <Route path="/transactions/:id" component={TransactionDetail} />
-              <Route path="/add" component={AddTransaction} />
-              <Route path="/wallets" component={WalletList} />
-              <Route path="/categories" component={CategoryList} />
-              <Route path="/insights" component={Insights} />
-              <Route path="/profile" component={Profile} />
-              <Redirect to="/" />
-            </Switch>
-          </div>
-        </Content>
-
-        {/* Bottom Nav with centered tabs */}
-        <nav
-          role="navigation"
-          aria-label="Main navigation"
-          className="bottom-nav-centered"
+        }}
+      >
+        <span
           style={{
-            position: 'fixed',
-            bottom: 0,
-            width: '100%',
-            background: token.colorBgContainer,
-            borderTop: `1px solid ${token.colorBorderSecondary}`,
-            padding: '8px 0',
-            zIndex: 1000,
+            fontSize: 20,
+            fontWeight: 700,
+            letterSpacing: "-0.5px",
+            color: token.colorText,
           }}
         >
+          hemat
+        </span>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          <Badge count={unreadCount} size="small" offset={[-2, 2]}>
+            <Button
+              type="text"
+              icon={<BellOutlined style={{ fontSize: 18 }} />}
+              onClick={() => setNotificationDrawerOpen(true)}
+              style={{ minWidth: 44, minHeight: 44 }}
+              aria-label="Notifications"
+            />
+          </Badge>
+          <ThemeToggle />
           <Button
             type="text"
-            icon={<HomeOutlined style={{ fontSize: 22 }} />}
-            style={{ color: isHomeActive ? token.colorPrimary : token.colorText, minWidth: 44, minHeight: 44 }}
-            onClick={() => history.push('/')}
-            aria-label="Home"
-            aria-pressed={isHomeActive}
+            icon={<MenuOutlined style={{ fontSize: 18 }} />}
+            onClick={() => setDrawerOpen(true)}
+            style={{ minWidth: 44, minHeight: 44 }}
+            aria-label="Open menu"
           />
-          <Button
-            type="primary"
-            icon={<PlusOutlined style={{ fontSize: 24 }} />}
-            aria-label="Add transaction"
-            aria-pressed={isAddActive}
-            onClick={() => history.push('/add')}
-            style={{
-              borderRadius: '50%',
-              width: 56,
-              height: 56,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: isAddActive ? `0 0 0 3px ${token.colorPrimaryBorder}` : undefined,
-            }}
-          />
-          <Button
-            type="text"
-            icon={<UnorderedListOutlined style={{ fontSize: 22 }} />}
-            style={{ color: isTransactionsActive ? token.colorPrimary : token.colorText, minWidth: 44, minHeight: 44 }}
-            onClick={() => history.push('/transactions')}
-            aria-label="Transactions"
-            aria-pressed={isTransactionsActive}
-          />
-        </nav>
+        </div>
+      </Header>
 
-        {/* Hamburger drawer for secondary nav */}
-        <Drawer
-          title="Menu"
-          placement="right"
-          onClose={() => setDrawerOpen(false)}
-          open={drawerOpen}
-          width={240}
-        >
-          <Menu
-            mode="inline"
-            onClick={({ key }) => { history.push(key); setDrawerOpen(false); }}
-            style={{ border: 'none' }}
-            items={DRAWER_ITEMS}
-          />
-        </Drawer>
+      {/* Content */}
+      <Content style={{ marginTop: 48 }} className="app-content-mobile">
+        <div key={location.pathname} className="page-enter">
+          <Switch>
+            <Route exact path="/" component={Dashboard} />
+            <Route exact path="/transactions" component={TransactionList} />
+            <Route path="/transactions/:id" component={TransactionDetail} />
+            <Route path="/add" component={AddTransaction} />
+            <Route path="/wallets" component={WalletList} />
+            <Route path="/categories" component={CategoryList} />
+            <Route path="/insights" component={Insights} />
+            <Route path="/profile" component={Profile} />
+            <Redirect to="/" />
+          </Switch>
+        </div>
+      </Content>
 
-        {/* Notification Center */}
-        <NotificationCenter
-          open={notificationDrawerOpen}
-          onClose={() => setNotificationDrawerOpen(false)}
+      {/* Bottom Nav with centered tabs */}
+      <nav
+        role="navigation"
+        aria-label="Main navigation"
+        className="bottom-nav-centered"
+        style={{
+          position: "fixed",
+          bottom: 0,
+          width: "100%",
+          background: token.colorBgContainer,
+          borderTop: `1px solid ${token.colorBorderSecondary}`,
+          padding: "8px 0",
+          paddingBottom: "calc(8px + env(safe-area-inset-bottom, 0px))",
+          zIndex: 1000,
+        }}
+      >
+        <Button
+          type="text"
+          icon={<HomeOutlined style={{ fontSize: 22 }} />}
+          style={{
+            color: isHomeActive ? token.colorPrimary : token.colorText,
+            minWidth: 44,
+            minHeight: 44,
+          }}
+          onClick={() => history.push("/")}
+          aria-label="Home"
+          aria-pressed={isHomeActive}
         />
+        <Button
+          type="primary"
+          icon={<PlusOutlined style={{ fontSize: 24 }} />}
+          aria-label="Add transaction"
+          aria-pressed={isAddActive}
+          onClick={() => history.push("/add")}
+          style={{
+            borderRadius: "50%",
+            width: 56,
+            height: 56,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            boxShadow: isAddActive
+              ? `0 0 0 3px ${token.colorPrimaryBorder}`
+              : undefined,
+          }}
+        />
+        <Button
+          type="text"
+          icon={<UnorderedListOutlined style={{ fontSize: 22 }} />}
+          style={{
+            color: isTransactionsActive ? token.colorPrimary : token.colorText,
+            minWidth: 44,
+            minHeight: 44,
+          }}
+          onClick={() => history.push("/transactions")}
+          aria-label="Transactions"
+          aria-pressed={isTransactionsActive}
+        />
+      </nav>
 
-      </Layout>
+      {/* Hamburger drawer for secondary nav */}
+      <Drawer
+        title="Menu"
+        placement="right"
+        onClose={() => setDrawerOpen(false)}
+        open={drawerOpen}
+        size={240}
+      >
+        <Menu
+          mode="inline"
+          onClick={({ key }) => {
+            history.push(key);
+            setDrawerOpen(false);
+          }}
+          style={{ border: "none" }}
+          items={DRAWER_ITEMS}
+        />
+      </Drawer>
+
+      {/* Notification Center */}
+      <NotificationCenter
+        open={notificationDrawerOpen}
+        onClose={() => setNotificationDrawerOpen(false)}
+      />
+    </Layout>
   );
 }
 
 // ── App Layout: Conditional rendering based on breakpoint ────────────────────────
 function AppLayout() {
   const { isDesktop } = useResponsive();
-  
+
   if (isDesktop) {
     return <DesktopLayout />;
   }
-  
+
   return <MobileLayout />;
 }
 
@@ -338,10 +397,13 @@ function App() {
   useBudgetAlerts();
   useStreakReminder();
   const mode = useSelector((state) => state.theme.mode);
-  const algorithm = mode === 'dark' ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm;
+  const algorithm =
+    mode === "dark" ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm;
 
   return (
-    <ConfigProvider theme={{ token: themeTokens, algorithm, components: componentTokens }}>
+    <ConfigProvider
+      theme={{ token: themeTokens, algorithm, components: componentTokens }}
+    >
       <AntApp>
         <Router>
           <AppLayout />

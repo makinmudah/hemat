@@ -11,9 +11,11 @@ export function AddWallet() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const onFinish = async (values) => {
+    const initialBalance = parseFloat(values.balance) || 0;
     const newWallet = {
       ...values,
-      balance: parseFloat(values.balance) || 0,
+      balance: initialBalance,
+      initialBalance,
       createdAt: new Date().toISOString(),
     };
 

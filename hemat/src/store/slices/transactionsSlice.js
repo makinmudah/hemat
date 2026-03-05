@@ -35,6 +35,13 @@ const transactionsSlice = createSlice({
     setError: (state, action) => {
       state.error = action.payload;
     },
+    setReceiptItems: (state, action) => {
+      const { transactionId, items } = action.payload;
+      const tx = state.items.find(t => t.id === transactionId);
+      if (tx) {
+        tx.items = items;
+      }
+    },
   },
 });
 
@@ -46,6 +53,7 @@ export const {
   setSelectedTransaction,
   setLoading,
   setError,
+  setReceiptItems,
 } = transactionsSlice.actions;
 
 export default transactionsSlice.reducer;

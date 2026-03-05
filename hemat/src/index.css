@@ -100,7 +100,7 @@ h1, h2, h3, h4, h5, h6 {
     left: 0;
     top: 0;
     height: 100vh;
-    z-index: 100;
+    z-index: 200;
   }
   /* Smooth content transition when sidebar collapses */
   .app-content-with-sider {
@@ -108,9 +108,9 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Mobile: increase bottom padding to account for bottom nav (~72px) + safe margin */
+/* Mobile: pad content below fixed bottom nav (~72px) + iOS safe area */
 @media (max-width: 767px) {
   .app-content-mobile {
-    padding-bottom: 80px;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
   }
 }

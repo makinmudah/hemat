@@ -24,10 +24,22 @@ export function useLoadData() {
       dispatch(setWalletLoading(true));
 
       const transactions = await db.transactions.toArray();
+
+      const allReceiptItems = await db.receiptItems.toArray();
+      const itemsByTxId = allReceiptItems.reduce((acc, item) => {
+        if (!acc[item.transactionId]) acc[item.transactionId] = [];
+        acc[item.transactionId].push(item);
+        return acc;
+      }, {});
+      const transactionsWithItems = transactions.map(tx => ({
+        ...tx,
+        items: itemsByTxId[tx.id] || [],
+      }));
+
       const wallets = await db.wallets.toArray();
       const categories = await db.categories.toArray();
 
-      dispatch(setTransactions(transactions));
+      dispatch(setTransactions(transactionsWithItems));
       dispatch(setWallets(wallets));
       dispatch(setCategories(categories));
 
