@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   ConfigProvider,
   Layout,
@@ -6,6 +6,7 @@ import {
   Drawer,
   Badge,
   Button,
+  Spin,
   theme as antdTheme,
   App as AntApp,
 } from "antd";
@@ -29,7 +30,8 @@ import {
   useHistory,
   useLocation,
 } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { setAuthenticated, setUnauthenticated } from "./store/slices/authSlice";
 import { useLoadData } from "./shared/hooks/useLoadData";
 import { useBudgetAlerts } from "./shared/hooks/useBudgetAlerts";
 import { useStreakReminder } from "./shared/hooks/useStreakReminder";
@@ -47,6 +49,7 @@ import CategoryList from "./features/categories/components/CategoryList";
 import Insights from "./features/insights/components/Insights";
 import Profile from "./features/profile/components/Profile";
 import NotificationCenter from "./features/notifications/components/NotificationCenter";
+import Login from "./features/auth/components/Login";
 
 const { Header, Content, Sider } = Layout;
 
@@ -414,11 +417,61 @@ function AppLayout() {
   return <MobileLayout />;
 }
 
-// ── App: Root component with theme provider ─────────────────────────────────────
-function App() {
+// ── Auth Gate: checks session, shows Login or App ────────────────────────────────
+function AuthGate() {
+  const dispatch = useDispatch();
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+
+  useEffect(() => {
+    async function checkAuth() {
+      try {
+        const response = await fetch(
+          `${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/auth/me`,
+          { credentials: 'include' }
+        );
+        if (response.ok) {
+          const json = await response.json();
+          dispatch(setAuthenticated(json.data));
+        } else {
+          dispatch(setUnauthenticated());
+        }
+      } catch {
+        dispatch(setUnauthenticated());
+      }
+    }
+    checkAuth();
+  }, [dispatch]);
+
+  if (isAuthenticated === null) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Spin size="large" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Login />;
+  }
+
+  return <AuthenticatedApp />;
+}
+
+// ── Authenticated App: loads data + renders layout ───────────────────────────────
+function AuthenticatedApp() {
   useLoadData();
   useBudgetAlerts();
   useStreakReminder();
+
+  return (
+    <Router>
+      <AppLayout />
+    </Router>
+  );
+}
+
+// ── App: Root component with theme provider ─────────────────────────────────────
+function App() {
   const mode = useSelector((state) => state.theme.mode);
   const algorithm =
     mode === "dark" ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm;
@@ -428,9 +481,7 @@ function App() {
       theme={{ token: themeTokens, algorithm, components: componentTokens }}
     >
       <AntApp>
-        <Router>
-          <AppLayout />
-        </Router>
+        <AuthGate />
         <InstallPrompt />
       </AntApp>
     </ConfigProvider>
