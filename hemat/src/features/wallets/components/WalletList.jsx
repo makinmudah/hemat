@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Form, Input, Button, Card, Typography, Modal, message, Tag, Flex, Skeleton, theme } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, InboxOutlined } from '@ant-design/icons';
 import { addWallet, updateWallet, deleteWallet } from '@/store/slices/walletsSlice';
-import { db } from '@/shared/services/db';
+import { walletApi } from '@/shared/services/walletApi';
 import WalletTransfer from './WalletTransfer';
 
 const { Text } = Typography;
@@ -33,30 +33,23 @@ export function WalletList() {
   };
 
   const handleSubmit = async (values) => {
-    const enteredBalance = parseFloat(values.balance) || 0;
-    
-    const walletData = {
-      ...values,
-      balance: enteredBalance,
-      createdAt: editingWallet?.createdAt || new Date().toISOString(),
-    };
+    const balance = parseFloat(values.balance) || 0;
 
-    if (editingWallet) {
-      // When editing: update initialBalance if balance changed
-      // This adjusts the starting point for the wallet
-      const balanceDiff = enteredBalance - editingWallet.balance;
-      walletData.initialBalance = (editingWallet.initialBalance ?? editingWallet.balance) + balanceDiff;
-      
-      await db.wallets.update(editingWallet.id, walletData);
-      dispatch(updateWallet({ ...walletData, id: editingWallet.id }));
-      message.success('Wallet updated');
-    } else {
-      // When creating: set initialBalance = balance
-      walletData.initialBalance = enteredBalance;
-      
-      const id = await db.wallets.add(walletData);
-      dispatch(addWallet({ ...walletData, id }));
-      message.success('Wallet added');
+    try {
+      if (editingWallet) {
+        const updated = await walletApi.update(editingWallet.id, {
+          name: values.name,
+          balance,
+        });
+        dispatch(updateWallet(updated));
+        message.success('Wallet updated');
+      } else {
+        const created = await walletApi.create({ name: values.name, balance });
+        dispatch(addWallet(created));
+        message.success('Wallet added');
+      }
+    } catch (err) {
+      message.error(err.message || 'Failed to save wallet');
     }
 
     form.resetFields();
@@ -82,9 +75,13 @@ export function WalletList() {
       content: `Archive "${wallet.name}"? You can restore it later.`,
       okText: 'Archive',
       onOk: async () => {
-        await db.wallets.update(wallet.id, { archived: true });
-        dispatch(updateWallet({ ...wallet, archived: true }));
-        message.success('Wallet archived');
+        try {
+          const updated = await walletApi.update(wallet.id, { archived: true });
+          dispatch(updateWallet(updated));
+          message.success('Wallet archived');
+        } catch (err) {
+          message.error(err.message || 'Failed to archive wallet');
+        }
       },
     });
   };
@@ -108,9 +105,13 @@ export function WalletList() {
       okText: 'Delete',
       okType: 'danger',
       onOk: async () => {
-        await db.wallets.delete(wallet.id);
-        dispatch(deleteWallet(wallet.id));
-        message.success('Wallet deleted');
+        try {
+          await walletApi.delete(wallet.id);
+          dispatch(deleteWallet(wallet.id));
+          message.success('Wallet deleted');
+        } catch (err) {
+          message.error(err.message || 'Failed to delete wallet');
+        }
       },
     });
   };

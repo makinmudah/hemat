@@ -1,6 +1,6 @@
 # Story 12.2: Categories REST API Endpoints
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -457,4 +457,13 @@ claude-sonnet-4-6
 
 ### Completion Notes List
 
+- All 6 ACs verified: GET returns user-scoped categories, POST with/without budget, PUT update/clear budget, PUT 404 wrong user, DELETE, validation (invalid type, missing name), wallets regression
+- Test user id=4 needed for FK constraint (no user id=1 existed)
+- `budget: null` round-trips correctly through POST, GET, and PUT
+
 ### File List
+
+- `hemat-api/src/features/categories/categoryService.js` — CREATED
+- `hemat-api/src/features/categories/categoryController.js` — CREATED
+- `hemat-api/src/features/categories/categoryRouter.js` — CREATED
+- `hemat-api/src/routes/index.js` — MODIFIED (categories router mounted)

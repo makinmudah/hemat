@@ -1,6 +1,6 @@
 # Story 11.3: Frontend Wallets Migration (IndexedDB → REST)
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -513,4 +513,16 @@ claude-sonnet-4-6
 
 ### Completion Notes List
 
+- All 6 ACs verified: MIGRATED_SLICES pattern, walletApi service, CRUD via API, no initialBalance, 401 redirect, non-migrated slices unchanged
+- WalletTransfer.jsx keeps `db` import for transactions (still on Dexie, migrated in Story 13.4)
+- AddWallet.jsx confirmed orphaned — no changes needed
+- Port is 3000 (not 3001 as originally specified in story)
+
 ### File List
+
+- `hemat/hemat/.env.local` — CREATED (VITE_API_BASE_URL=http://localhost:3000)
+- `hemat/hemat/.env.example` — CREATED
+- `hemat/hemat/src/shared/services/walletApi.js` — CREATED
+- `hemat/hemat/src/shared/hooks/useLoadData.js` — MODIFIED (MIGRATED_SLICES + walletApi import)
+- `hemat/hemat/src/features/wallets/components/WalletList.jsx` — MODIFIED (db → walletApi for all wallet ops)
+- `hemat/hemat/src/features/wallets/components/WalletTransfer.jsx` — MODIFIED (wallet balance updates → walletApi)

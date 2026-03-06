@@ -137,4 +137,48 @@ development_status:
   7-2-upgrade-budget-alerts: done
   7-3-streak-reminder-notifications: done
   epic-7-retrospective: optional
-  # EPIC 10: Backend Foundation & Authentication — NEXT UP
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # EPIC 10: Backend Foundation & Authentication — IN PROGRESS
+  # ─────────────────────────────────────────────────────────────────────────
+  epic-10: in-progress
+  10-1-project-scaffolding-and-database-setup: review
+  10-2-user-model-and-database-migration: review
+  10-3-google-oauth-2-0-and-jwt: review
+  epic-10-retrospective: optional
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # EPIC 11: Wallets API & Frontend Migration
+  # ─────────────────────────────────────────────────────────────────────────
+  epic-11: in-progress
+  11-1-wallets-database-migration-and-model: review
+  11-2-wallets-rest-api-endpoints: review
+  11-3-frontend-wallets-migration: review
+  epic-11-retrospective: optional
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # EPIC 12: Categories API & Frontend Migration
+  # ─────────────────────────────────────────────────────────────────────────
+  epic-12: in-progress
+  12-1-categories-database-migration-and-model: review
+  12-2-categories-rest-api-endpoints: review
+  12-3-frontend-categories-migration: review
+  epic-12-retrospective: optional
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # EPIC 13: Transactions API & Frontend Migration
+  # ─────────────────────────────────────────────────────────────────────────
+  epic-13: in-progress
+  13-1-transactions-database-migration-and-models: review
+  13-2-transactions-rest-api-read-and-create: review
+  13-3-transactions-rest-api-update-rate-and-delete: review
+  13-4-frontend-transactions-migration: review
+  epic-13-retrospective: optional
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # EPIC 14: Profile API, Migration & Dexie Cleanup
+  # ─────────────────────────────────────────────────────────────────────────
+  epic-14: in-progress
+  14-1-profile-rest-api: review
+  14-2-frontend-profile-migration-and-dexie-cleanup: review
+  epic-14-retrospective: optional

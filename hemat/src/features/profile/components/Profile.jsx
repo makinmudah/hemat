@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Card, Typography, Flex, Switch, Button, Divider, Input, message, theme, Popconfirm } from 'antd';
-import { EditOutlined, BellOutlined, CheckOutlined, CloseOutlined, SyncOutlined } from '@ant-design/icons';
+import { Card, Typography, Flex, Switch, Button, Divider, Input, message, theme } from 'antd';
+import { EditOutlined, BellOutlined, CheckOutlined, CloseOutlined, GoogleOutlined } from '@ant-design/icons';
+import { ProfileAvatar } from '@/shared/components/ProfileAvatar';
 import { toggleTheme } from '@/store/slices/themeSlice';
 import { updateProfile } from '@/store/slices/profileSlice';
-import { setWallets } from '@/store/slices/walletsSlice';
-import { db } from '@/shared/services/db';
+import { profileApi } from '@/shared/services/profileApi';
 
 const { Text, Title } = Typography;
 
@@ -26,13 +26,13 @@ export function Profile() {
   const handleThemeToggle = async (checked) => {
     dispatch(toggleTheme());
     const newTheme = checked ? 'dark' : 'light';
-    await db.userProfile.update(1, { theme: newTheme });
+    await profileApi.update({ theme: newTheme });
   };
 
   const handleNotificationToggle = async (checked) => {
     const newPrefs = { ...profile.notificationPrefs, streakReminders: checked };
     dispatch(updateProfile({ notificationPrefs: newPrefs }));
-    await db.userProfile.update(1, { notificationPrefs: JSON.stringify(newPrefs) });
+    await profileApi.update({ notificationPrefs: newPrefs });
   };
 
   const startEdit = () => {
@@ -52,52 +52,11 @@ export function Profile() {
     }
     const updated = { displayName: editedName.trim(), avatar: editedAvatar };
     dispatch(updateProfile(updated));
-    await db.userProfile.update(1, updated);
+    await profileApi.update(updated);
     message.success('Profile updated');
     setIsEditing(false);
   };
 
-  // Recalculate all wallet balances from transactions
-  const handleRecalculateBalances = async () => {
-    try {
-      const wallets = await db.wallets.toArray();
-      const transactions = await db.transactions.toArray();
-
-      const updatedWallets = wallets.map(wallet => {
-        // Use initialBalance if available, otherwise use current balance as initial
-        // This handles existing wallets created before the initialBalance field was added
-        const initialBalance = wallet.initialBalance ?? wallet.balance;
-
-        // Calculate balance from initial + all transactions
-        let balance = initialBalance;
-
-        transactions
-          .filter(t => t.walletId === wallet.id)
-          .forEach(t => {
-            // Transaction amounts: positive for income, negative for expense
-            balance += t.amount;
-          });
-
-        return { ...wallet, initialBalance, balance };
-      });
-
-      // Update all wallets in database
-      for (const wallet of updatedWallets) {
-        await db.wallets.update(wallet.id, { 
-          initialBalance: wallet.initialBalance, 
-          balance: wallet.balance 
-        });
-      }
-
-      // Update Redux state
-      dispatch(setWallets(updatedWallets));
-
-      message.success('Wallet balances recalculated successfully');
-    } catch (error) {
-      console.error('Failed to recalculate balances:', error);
-      message.error('Failed to recalculate balances');
-    }
-  };
 
   return (
     <Flex vertical gap={12} style={{ padding: 16 }}>
@@ -108,21 +67,7 @@ export function Profile() {
           {isEditing ? (
             <>
               {/* Avatar picker */}
-              <div
-                style={{
-                  width: 72,
-                  height: 72,
-                  borderRadius: '50%',
-                  background: token.colorPrimary,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: 36,
-                  marginBottom: 8,
-                }}
-              >
-                {editedAvatar}
-              </div>
+              <ProfileAvatar avatar={editedAvatar} size={72} style={{ marginBottom: 8 }} />
               <Flex wrap="wrap" gap={8} justify="center" style={{ maxWidth: 200 }}>
                 {AVATAR_OPTIONS.map((emoji) => (
                   <Button
@@ -135,6 +80,17 @@ export function Profile() {
                   </Button>
                 ))}
               </Flex>
+              <Button
+                icon={<GoogleOutlined />}
+                onClick={() => {
+                  if (window.confirm('This will leave the page and discard unsaved edits. Continue?')) {
+                    window.location.href = `${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/auth/google`;
+                  }
+                }}
+                style={{ marginTop: 4 }}
+              >
+                Sync with Google
+              </Button>
 
               {/* Name input */}
               <Input
@@ -157,20 +113,7 @@ export function Profile() {
           ) : (
             <>
               {/* Avatar */}
-              <div
-                style={{
-                  width: 72,
-                  height: 72,
-                  borderRadius: '50%',
-                  background: token.colorPrimary,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: 36,
-                }}
-              >
-                {profile.avatar}
-              </div>
+              <ProfileAvatar avatar={profile.avatar} size={72} />
 
               {/* Display name */}
               <Title level={4} style={{ margin: 0 }}>
@@ -232,33 +175,6 @@ export function Profile() {
           />
         </Flex>
 
-        <Divider style={{ margin: 0 }} />
-
-        {/* Recalculate balances */}
-        <Flex
-          justify="space-between"
-          align="center"
-          style={{ padding: '12px 16px' }}
-        >
-          <Flex vertical gap={2}>
-            <Flex align="center" gap={8}>
-              <SyncOutlined style={{ color: token.colorTextSecondary }} />
-              <Text>Recalculate Balances</Text>
-            </Flex>
-            <Text type="secondary" style={{ fontSize: 11 }}>
-              Fix wallet balances from transaction history
-            </Text>
-          </Flex>
-          <Popconfirm
-            title="Recalculate all wallet balances?"
-            description="This will recompute balances from all transactions. Use if balances appear incorrect."
-            onConfirm={handleRecalculateBalances}
-            okText="Recalculate"
-            cancelText="Cancel"
-          >
-            <Button size="small" style={{ minWidth: 44, minHeight: 44 }}>Fix</Button>
-          </Popconfirm>
-        </Flex>
       </Card>
 
     </Flex>

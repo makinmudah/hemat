@@ -5,7 +5,7 @@ import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { useHistory } from 'react-router-dom';
 import { addTransaction } from '@/store/slices/transactionsSlice';
 import { updateWallet } from '@/store/slices/walletsSlice';
-import { db } from '@/shared/services/db';
+import { transactionApi } from '@/shared/services/transactionApi';
 import ReceiptCapture from './ReceiptCapture';
 import { useResponsive } from '@/shared/hooks/useResponsive';
 
@@ -44,41 +44,35 @@ export function AddTransaction() {
       ? -Math.abs(rawAmount)
       : Math.abs(rawAmount);
 
-    const newTransaction = {
-      categoryId: values.categoryId,
-      walletId: values.walletId,
-      date: values.date,
-      notes: values.notes,
-      amount,
-      createdAt: new Date().toISOString(),
-    };
+    const items = (values.items || []).map(item => ({
+      name: item.name,
+      qty: parseFloat(item.qty) || 1,
+      unitPrice: parseFloat(item.unitPrice) || 0,
+    }));
 
-    const id = await db.transactions.add(newTransaction);
+    try {
+      const created = await transactionApi.create({
+        walletId: values.walletId,
+        categoryId: values.categoryId,
+        amount,
+        date: values.date,
+        notes: values.notes,
+        items,
+      });
 
-    let savedItems = [];
-    if (values.items && values.items.length > 0) {
-      const itemsToAdd = values.items.map(item => ({
-        transactionId: id,
-        name: item.name,
-        qty: parseFloat(item.qty) || 1,
-        unitPrice: parseFloat(item.unitPrice) || 0,
-      }));
-      const ids = await db.receiptItems.bulkAdd(itemsToAdd, { allKeys: true });
-      savedItems = itemsToAdd.map((item, i) => ({ ...item, id: ids[i] }));
+      dispatch(addTransaction(created));
+
+      // Update wallet balance in Redux (API already updated DB balance)
+      const wallet = allWallets.find(w => w.id === values.walletId);
+      if (wallet) {
+        dispatch(updateWallet({ ...wallet, balance: wallet.balance + amount }));
+      }
+
+      message.success('Transaction added successfully');
+      history.push('/transactions');
+    } catch (err) {
+      message.error(err.message || 'Failed to add transaction');
     }
-
-    dispatch(addTransaction({ ...newTransaction, id, items: savedItems }));
-
-    // Update wallet balance
-    const wallet = allWallets.find(w => w.id === values.walletId);
-    if (wallet) {
-      const newBalance = wallet.balance + amount;
-      await db.wallets.update(values.walletId, { balance: newBalance });
-      dispatch(updateWallet({ ...wallet, balance: newBalance }));
-    }
-
-    message.success('Transaction added successfully');
-    history.push('/transactions');
   };
 
   return (

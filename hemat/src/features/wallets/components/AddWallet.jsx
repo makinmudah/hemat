@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 import { Form, Input, Button, Card, message, Modal } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { addWallet } from '@/store/slices/walletsSlice';
-import { db } from '@/shared/services/db';
+import { walletApi } from '@/shared/services/walletApi';
 
 export function AddWallet() {
   const dispatch = useDispatch();
@@ -11,20 +11,18 @@ export function AddWallet() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const onFinish = async (values) => {
-    const initialBalance = parseFloat(values.balance) || 0;
-    const newWallet = {
-      ...values,
-      balance: initialBalance,
-      initialBalance,
-      createdAt: new Date().toISOString(),
-    };
-
-    const id = await db.wallets.add(newWallet);
-    dispatch(addWallet({ ...newWallet, id }));
-    
-    message.success('Wallet added successfully');
-    form.resetFields();
-    setIsModalOpen(false);
+    try {
+      const created = await walletApi.create({
+        name: values.name,
+        balance: parseFloat(values.balance) || 0,
+      });
+      dispatch(addWallet(created));
+      message.success('Wallet added successfully');
+      form.resetFields();
+      setIsModalOpen(false);
+    } catch (err) {
+      message.error(err.message || 'Failed to add wallet');
+    }
   };
 
   return (

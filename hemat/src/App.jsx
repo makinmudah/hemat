@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   ConfigProvider,
   Layout,
@@ -36,6 +36,7 @@ import { useStreakReminder } from "./shared/hooks/useStreakReminder";
 import { useResponsive } from "./shared/hooks/useResponsive";
 import { themeTokens, componentTokens } from "./shared/theme/tokens";
 import ThemeToggle from "./shared/components/ThemeToggle";
+import ProfileAvatar from "./shared/components/ProfileAvatar";
 import InstallPrompt from "./shared/components/InstallPrompt";
 import Dashboard from "./features/dashboard/components/Dashboard";
 import TransactionList from "./features/transactions/components/TransactionList";
@@ -80,6 +81,13 @@ function DesktopLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [notificationDrawerOpen, setNotificationDrawerOpen] = useState(false);
   const unreadCount = useSelector((state) => state.notifications.unreadCount);
+  const avatar = useSelector((state) => state.profile.avatar);
+
+  const navItems = useMemo(() => ALL_NAV_ITEMS.map(item =>
+    item.key === '/profile'
+      ? { ...item, icon: <ProfileAvatar avatar={avatar} size={20} /> }
+      : item
+  ), [avatar]);
 
   const getCurrentKey = () => {
     const path = location.pathname;
@@ -146,7 +154,7 @@ function DesktopLayout() {
             selectedKeys={[getCurrentKey()]}
             onClick={({ key }) => history.push(key)}
             style={{ border: "none", marginTop: 8 }}
-            items={ALL_NAV_ITEMS}
+            items={navItems}
           />
 
           {/* Spacer to push bottom controls down */}
@@ -218,6 +226,13 @@ function MobileLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [notificationDrawerOpen, setNotificationDrawerOpen] = useState(false);
   const unreadCount = useSelector((state) => state.notifications.unreadCount);
+  const avatar = useSelector((state) => state.profile.avatar);
+
+  const drawerItems = useMemo(() => DRAWER_ITEMS.map(item =>
+    item.key === '/profile'
+      ? { ...item, icon: <ProfileAvatar avatar={avatar} size={20} /> }
+      : item
+  ), [avatar]);
 
   // Active state logic for bottom nav tabs
   const isHomeActive = location.pathname === "/";
@@ -255,6 +270,14 @@ function MobileLayout() {
         </span>
 
         <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          <Button
+            type="text"
+            onClick={() => history.push('/profile')}
+            style={{ padding: 0, minWidth: 44, minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            aria-label="Profile"
+          >
+            <ProfileAvatar avatar={avatar} size={28} />
+          </Button>
           <Badge count={unreadCount} size="small" offset={[-2, 2]}>
             <Button
               type="text"
@@ -367,7 +390,7 @@ function MobileLayout() {
             setDrawerOpen(false);
           }}
           style={{ border: "none" }}
-          items={DRAWER_ITEMS}
+          items={drawerItems}
         />
       </Drawer>
 

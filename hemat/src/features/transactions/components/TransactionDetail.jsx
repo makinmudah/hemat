@@ -5,7 +5,7 @@ import { Card, Button, Rate, message, Modal, Typography, Flex, theme, Input, Tag
 import { EditOutlined, DeleteOutlined, ArrowLeftOutlined, PlusOutlined, MinusCircleOutlined, CheckOutlined, CloseOutlined } from '@ant-design/icons';
 import { deleteTransaction, updateTransaction, setReceiptItems } from '@/store/slices/transactionsSlice';
 import { updateWallet } from '@/store/slices/walletsSlice';
-import { db } from '@/shared/services/db';
+import { transactionApi } from '@/shared/services/transactionApi';
 
 const { Text } = Typography;
 
@@ -56,45 +56,40 @@ export function TransactionDetail() {
       newAmount = newIsIncome ? Math.abs(transaction.amount) : -Math.abs(transaction.amount);
     }
 
-    const walletChanged = editedFields.walletId !== transaction.walletId;
+    try {
+      const updated = await transactionApi.update(transaction.id, {
+        categoryId: editedFields.categoryId,
+        walletId: editedFields.walletId,
+        date: editedFields.date,
+        notes: editedFields.notes,
+        amount: newAmount,
+      });
 
-    if (walletChanged) {
-      // Reverse old amount from old wallet
-      const oldWallet = wallets.find(w => w.id === transaction.walletId);
-      if (oldWallet) {
-        const oldWalletBalance = oldWallet.balance - transaction.amount;
-        await db.wallets.update(oldWallet.id, { balance: oldWalletBalance });
-        dispatch(updateWallet({ ...oldWallet, balance: oldWalletBalance }));
+      dispatch(updateTransaction(updated));
+
+      // Update wallet balances in Redux (API already updated DB balances)
+      const walletChanged = editedFields.walletId !== transaction.walletId;
+      if (walletChanged) {
+        const oldWallet = wallets.find(w => w.id === transaction.walletId);
+        if (oldWallet) {
+          dispatch(updateWallet({ ...oldWallet, balance: oldWallet.balance - transaction.amount }));
+        }
+        const newWallet = wallets.find(w => w.id === editedFields.walletId);
+        if (newWallet) {
+          dispatch(updateWallet({ ...newWallet, balance: newWallet.balance + newAmount }));
+        }
+      } else if (newAmount !== transaction.amount) {
+        const wallet = wallets.find(w => w.id === transaction.walletId);
+        if (wallet) {
+          dispatch(updateWallet({ ...wallet, balance: wallet.balance + (newAmount - transaction.amount) }));
+        }
       }
-      // Apply new amount to new wallet
-      const newWallet = wallets.find(w => w.id === editedFields.walletId);
-      if (newWallet) {
-        const newWalletBalance = newWallet.balance + newAmount;
-        await db.wallets.update(newWallet.id, { balance: newWalletBalance });
-        dispatch(updateWallet({ ...newWallet, balance: newWalletBalance }));
-      }
-    } else if (newAmount !== transaction.amount) {
-      // Same wallet but amount sign flipped — adjust balance diff
-      const wallet = wallets.find(w => w.id === transaction.walletId);
-      if (wallet) {
-        const newBalance = wallet.balance + (newAmount - transaction.amount);
-        await db.wallets.update(wallet.id, { balance: newBalance });
-        dispatch(updateWallet({ ...wallet, balance: newBalance }));
-      }
+
+      setIsDetailsEditMode(false);
+      message.success('Transaction updated');
+    } catch (err) {
+      message.error(err.message || 'Failed to update transaction');
     }
-
-    const updates = {
-      categoryId: editedFields.categoryId,
-      walletId: editedFields.walletId,
-      date: editedFields.date,
-      notes: editedFields.notes,
-      amount: newAmount,
-    };
-
-    await db.transactions.update(transaction.id, updates);
-    dispatch(updateTransaction({ ...transaction, ...updates }));
-    setIsDetailsEditMode(false);
-    message.success('Transaction updated');
   };
 
   // ── Items edit mode ──────────────────────────────────────────────────────
@@ -119,44 +114,40 @@ export function TransactionDetail() {
   };
 
   const handleSaveItems = async () => {
-    await db.receiptItems.where({ transactionId: transaction.id }).delete();
+    const items = editItems.map(item => ({
+      name: item.name,
+      qty: parseFloat(item.qty) || 1,
+      unitPrice: parseFloat(item.unitPrice) || 0,
+    }));
 
-    let savedItems = [];
-    if (editItems.length > 0) {
-      const itemsToAdd = editItems.map(item => ({
-        transactionId: transaction.id,
-        name: item.name,
-        qty: parseFloat(item.qty) || 1,
-        unitPrice: parseFloat(item.unitPrice) || 0,
-      }));
-      const ids = await db.receiptItems.bulkAdd(itemsToAdd, { allKeys: true });
-      savedItems = itemsToAdd.map((item, i) => ({ ...item, id: ids[i] }));
+    try {
+      const updated = await transactionApi.updateItems(transaction.id, items);
 
-      const total = savedItems.reduce((sum, item) => sum + item.qty * item.unitPrice, 0);
-      const isIncome = categories.find(c => c.id === transaction.categoryId)?.type === 'income';
-      const newAmount = isIncome ? Math.abs(total) : -Math.abs(total);
-      await db.transactions.update(transaction.id, { amount: newAmount });
+      dispatch(updateTransaction(updated));
 
-      const wallet = wallets.find(w => w.id === transaction.walletId);
-      if (wallet) {
-        const balanceDiff = newAmount - transaction.amount;
-        const newBalance = wallet.balance + balanceDiff;
-        await db.wallets.update(wallet.id, { balance: newBalance });
-        dispatch(updateWallet({ ...wallet, balance: newBalance }));
+      // Update wallet balance in Redux if amount changed (API already updated DB)
+      if (updated.amount !== transaction.amount) {
+        const wallet = wallets.find(w => w.id === transaction.walletId);
+        if (wallet) {
+          dispatch(updateWallet({ ...wallet, balance: wallet.balance + (updated.amount - transaction.amount) }));
+        }
       }
 
-      dispatch(updateTransaction({ ...transaction, amount: newAmount }));
+      setIsItemEditMode(false);
+      message.success('Items updated');
+    } catch (err) {
+      message.error(err.message || 'Failed to update items');
     }
-
-    dispatch(setReceiptItems({ transactionId: transaction.id, items: savedItems }));
-    setIsItemEditMode(false);
-    message.success('Items updated');
   };
 
   // ── Rating (auto-save on tap) ────────────────────────────────────────────
   const handleRatingSave = async (value) => {
-    await db.transactions.update(transaction.id, { rating: value });
-    dispatch(updateTransaction({ ...transaction, rating: value }));
+    try {
+      const updated = await transactionApi.updateRating(transaction.id, value);
+      dispatch(updateTransaction(updated));
+    } catch (err) {
+      message.error(err.message || 'Failed to update rating');
+    }
   };
 
   // ── Delete ───────────────────────────────────────────────────────────────
@@ -168,17 +159,21 @@ export function TransactionDetail() {
       okType: 'danger',
       cancelText: 'Cancel',
       onOk: async () => {
-        await db.receiptItems.where({ transactionId: transaction.id }).delete();
-        const wallet = wallets.find(w => w.id === transaction.walletId);
-        if (wallet) {
-          const newBalance = wallet.balance - transaction.amount;
-          await db.wallets.update(wallet.id, { balance: newBalance });
-          dispatch(updateWallet({ ...wallet, balance: newBalance }));
+        try {
+          await transactionApi.delete(transaction.id);
+
+          // Update wallet balance in Redux (API already reversed DB balance)
+          const wallet = wallets.find(w => w.id === transaction.walletId);
+          if (wallet) {
+            dispatch(updateWallet({ ...wallet, balance: wallet.balance - transaction.amount }));
+          }
+
+          dispatch(deleteTransaction(transaction.id));
+          message.success('Transaction deleted');
+          history.push('/transactions');
+        } catch (err) {
+          message.error(err.message || 'Failed to delete transaction');
         }
-        await db.transactions.delete(transaction.id);
-        dispatch(deleteTransaction(transaction.id));
-        message.success('Transaction deleted');
-        history.push('/transactions');
       },
     });
   };

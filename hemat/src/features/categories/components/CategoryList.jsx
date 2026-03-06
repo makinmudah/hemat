@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Card, Typography, Flex, Progress, Tag, Button, Modal, Form, Input, Select, message, theme } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, InboxOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { addCategory, updateCategory, deleteCategory } from '@/store/slices/categoriesSlice';
-import { db } from '@/shared/services/db';
+import { categoryApi } from '@/shared/services/categoryApi';
 
 const { Text } = Typography;
 
@@ -42,20 +42,30 @@ export function CategoryList() {
   };
 
   const handleSubmit = async (values) => {
-    const categoryData = {
-      ...values,
-      budget: values.type === 'expense' ? parseFloat(values.budget) || 0 : 0,
-      createdAt: editingCategory?.createdAt || new Date().toISOString(),
-    };
+    const budget = values.type === 'expense' && values.budget
+      ? parseFloat(values.budget)
+      : null;
 
-    if (editingCategory) {
-      await db.categories.update(editingCategory.id, categoryData);
-      dispatch(updateCategory({ ...categoryData, id: editingCategory.id }));
-      message.success('Category updated');
-    } else {
-      const id = await db.categories.add(categoryData);
-      dispatch(addCategory({ ...categoryData, id }));
-      message.success('Category added');
+    try {
+      if (editingCategory) {
+        const updated = await categoryApi.update(editingCategory.id, {
+          name: values.name,
+          type: values.type,
+          budget,
+        });
+        dispatch(updateCategory(updated));
+        message.success('Category updated');
+      } else {
+        const created = await categoryApi.create({
+          name: values.name,
+          type: values.type,
+          budget,
+        });
+        dispatch(addCategory(created));
+        message.success('Category added');
+      }
+    } catch (err) {
+      message.error(err.message || 'Failed to save category');
     }
 
     form.resetFields();
@@ -78,24 +88,11 @@ export function CategoryList() {
     setEditingCategory(null);
   };
 
-  const handleArchive = (category) => {
-    Modal.confirm({
-      title: 'Archive Category',
-      content: `Archive "${category.name}"? Transactions will remain but category will be hidden.`,
-      okText: 'Archive',
-      onOk: async () => {
-        await db.categories.update(category.id, { archived: true });
-        dispatch(updateCategory({ ...category, archived: true }));
-        message.success('Category archived');
-      },
-    });
-  };
-
   const handleDelete = (category) => {
     const txCount = getTransactionCount(category.id);
-    
+
     if (txCount > 0) {
-      message.error('Cannot delete category with transactions. Please archive instead.');
+      message.error('Cannot delete category with transactions.');
       return;
     }
 
@@ -111,17 +108,21 @@ export function CategoryList() {
       okText: 'Delete',
       okType: 'danger',
       onOk: async () => {
-        await db.categories.delete(category.id);
-        dispatch(deleteCategory(category.id));
-        message.success('Category deleted');
+        try {
+          await categoryApi.delete(category.id);
+          dispatch(deleteCategory(category.id));
+          message.success('Category deleted');
+        } catch (err) {
+          message.error(err.message || 'Failed to delete category');
+        }
       },
     });
   };
 
   const expenseCategories = categories.filter(c => c.type === 'expense');
   const incomeCategories = categories.filter(c => c.type === 'income');
-  const activeExpenseCategories = expenseCategories.filter(c => !c.archived);
-  const activeIncomeCategories = incomeCategories.filter(c => !c.archived);
+  const activeExpenseCategories = expenseCategories;
+  const activeIncomeCategories = incomeCategories;
 
   return (
     <Flex vertical gap={12} style={{ padding: 16 }}>
@@ -201,15 +202,6 @@ export function CategoryList() {
                   <Button
                     type="text"
                     size="small"
-                    icon={<InboxOutlined />}
-                    onClick={() => handleArchive(item)}
-                    title="Archive category"
-                    aria-label="Archive category"
-                    style={{ minWidth: 44, minHeight: 44 }}
-                  />
-                  <Button
-                    type="text"
-                    size="small"
                     danger
                     icon={<DeleteOutlined />}
                     onClick={() => handleDelete(item)}
@@ -262,15 +254,6 @@ export function CategoryList() {
                     onClick={() => openEditModal(item)}
                     title="Edit category"
                     aria-label="Edit category"
-                    style={{ minWidth: 44, minHeight: 44 }}
-                  />
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<InboxOutlined />}
-                    onClick={() => handleArchive(item)}
-                    title="Archive category"
-                    aria-label="Archive category"
                     style={{ minWidth: 44, minHeight: 44 }}
                   />
                   <Button

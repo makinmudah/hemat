@@ -4,10 +4,9 @@ const { Model, DataTypes } = require('sequelize');
 module.exports = (sequelize) => {
   class User extends Model {
     static associate(models) {
-      // Associations will be added as other features are implemented:
-      // User.hasMany(models.Wallet, { foreignKey: 'userId', onDelete: 'CASCADE' });
-      // User.hasMany(models.Category, { foreignKey: 'userId', onDelete: 'CASCADE' });
-      // User.hasMany(models.Transaction, { foreignKey: 'userId', onDelete: 'CASCADE' });
+      User.hasMany(models.Wallet, { foreignKey: 'userId', onDelete: 'CASCADE' });
+      User.hasMany(models.Category, { foreignKey: 'userId', onDelete: 'CASCADE' });
+      User.hasMany(models.Transaction, { foreignKey: 'userId', onDelete: 'CASCADE' });
     }
   }
 

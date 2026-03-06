@@ -4,7 +4,7 @@ import { Card, Button, Modal, Form, InputNumber, Select, message, Typography } f
 import { SwapOutlined } from '@ant-design/icons';
 import { addTransaction } from '@/store/slices/transactionsSlice';
 import { updateWallet } from '@/store/slices/walletsSlice';
-import { db } from '@/shared/services/db';
+import { transactionApi } from '@/shared/services/transactionApi';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -35,35 +35,28 @@ export function WalletTransfer() {
         return;
       }
 
-      const expenseTx = {
+      const today = new Date().toISOString().split('T')[0];
+
+      const createdExpense = await transactionApi.create({
         amount: -amount,
         categoryId: 1,
         walletId: values.fromWallet,
-        date: new Date().toISOString().split('T')[0],
+        date: today,
         notes: `Transfer to ${toWallet.name}`,
-        createdAt: new Date().toISOString(),
-      };
+      });
 
-      const incomeTx = {
+      const createdIncome = await transactionApi.create({
         amount: amount,
         categoryId: 1,
         walletId: values.toWallet,
-        date: new Date().toISOString().split('T')[0],
+        date: today,
         notes: `Transfer from ${fromWallet.name}`,
-        createdAt: new Date().toISOString(),
-      };
-
-      await db.transactions.add(expenseTx);
-      await db.transactions.add(incomeTx);
-      dispatch(addTransaction(expenseTx));
-      dispatch(addTransaction(incomeTx));
-
-      await db.wallets.update(values.fromWallet, { 
-        balance: fromWallet.balance - amount 
       });
-      await db.wallets.update(values.toWallet, { 
-        balance: toWallet.balance + amount 
-      });
+
+      dispatch(addTransaction(createdExpense));
+      dispatch(addTransaction(createdIncome));
+
+      // Update wallet balances in Redux (API already updated DB balances)
       dispatch(updateWallet({ ...fromWallet, balance: fromWallet.balance - amount }));
       dispatch(updateWallet({ ...toWallet, balance: toWallet.balance + amount }));
 

@@ -1,6 +1,6 @@
 # Story 13.1: Transactions Database Migration & Models
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -610,4 +610,16 @@ claude-sonnet-4-6
 
 ### Completion Notes List
 
+- All 7 ACs verified: both tables created, underscored:true on both models, CASCADE on receipt_items, RESTRICT on wallet/category FKs, all inverse associations activated, rollback works
+- Server starts cleanly, health/wallets/categories endpoints pass regression
+
 ### File List
+
+- `hemat-api/migrations/20260306035153-create-transactions.js` — CREATED
+- `hemat-api/migrations/20260306035154-create-receipt-items.js` — CREATED
+- `hemat-api/src/features/transactions/Transaction.js` — CREATED
+- `hemat-api/src/features/transactions/ReceiptItem.js` — CREATED
+- `hemat-api/src/models/index.js` — MODIFIED (Transaction + ReceiptItem registered)
+- `hemat-api/src/features/auth/User.js` — MODIFIED (hasMany Transaction uncommented)
+- `hemat-api/src/features/wallets/Wallet.js` — MODIFIED (hasMany Transaction added)
+- `hemat-api/src/features/categories/Category.js` — MODIFIED (hasMany Transaction added)

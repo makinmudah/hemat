@@ -3,7 +3,8 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Card, Button, message, Modal, Input, Select, Form, Typography, Alert } from 'antd';
 import { CameraOutlined, LoadingOutlined } from '@ant-design/icons';
 import { addTransaction } from '@/store/slices/transactionsSlice';
-import { db } from '@/shared/services/db';
+import { updateWallet } from '@/store/slices/walletsSlice';
+import { transactionApi } from '@/shared/services/transactionApi';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -62,24 +63,32 @@ export function ReceiptCapture() {
   const handleSave = async (values) => {
     if (!extractedData) return;
 
-    const amount = values.type === 'expense' 
-      ? -Math.abs(extractedData.amount) 
+    const amount = values.type === 'expense'
+      ? -Math.abs(extractedData.amount)
       : Math.abs(extractedData.amount);
 
-    const newTransaction = {
-      amount,
-      categoryId: values.categoryId,
-      walletId: values.walletId,
-      date: extractedData.date,
-      notes: `${extractedData.merchant} - ${values.notes || ''}`.trim(),
-      createdAt: new Date().toISOString(),
-    };
+    try {
+      const created = await transactionApi.create({
+        amount,
+        categoryId: values.categoryId,
+        walletId: values.walletId,
+        date: extractedData.date,
+        notes: `${extractedData.merchant} - ${values.notes || ''}`.trim(),
+      });
 
-    const id = await db.transactions.add(newTransaction);
-    dispatch(addTransaction({ ...newTransaction, id }));
-    
-    message.success('Transaction added from receipt');
-    handleClose();
+      dispatch(addTransaction(created));
+
+      // Update wallet balance in Redux (API already updated DB balance)
+      const wallet = allWallets.find(w => w.id === values.walletId);
+      if (wallet) {
+        dispatch(updateWallet({ ...wallet, balance: wallet.balance + amount }));
+      }
+
+      message.success('Transaction added from receipt');
+      handleClose();
+    } catch (err) {
+      message.error(err.message || 'Failed to save transaction');
+    }
   };
 
   const handleClose = () => {

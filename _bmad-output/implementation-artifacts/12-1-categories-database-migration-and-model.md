@@ -1,6 +1,6 @@
 # Story 12.1: Categories Database Migration & Model
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -382,4 +382,13 @@ claude-sonnet-4-6
 
 ### Completion Notes List
 
+- All 5 ACs verified: migration creates table, underscored:true, belongsTo/hasMany associations, budget nullable, rollback works
+- Server starts cleanly, health and wallets endpoints still work (regression)
+- models/index.js uses simplified `db.Category = Category` pattern (matching user's style)
+
 ### File List
+
+- `hemat-api/migrations/20260306034348-create-categories.js` — CREATED
+- `hemat-api/src/features/categories/Category.js` — CREATED
+- `hemat-api/src/models/index.js` — MODIFIED (Category registered)
+- `hemat-api/src/features/auth/User.js` — MODIFIED (hasMany Category uncommented)

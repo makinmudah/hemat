@@ -1,6 +1,6 @@
 # Story 13.2: Transactions REST API — Read & Create
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -595,4 +595,13 @@ claude-sonnet-4-6
 
 ### Completion Notes List
 
+- All 6 ACs verified: GET returns transactions with nested items, POST creates atomically with wallet balance update, ownership checks, validation
+- Wallet balance correctly updated: 1000000 - 50000 + 5000000 = 5950000
+- Test user id=4, wallet id=2, category id=3
+
 ### File List
+
+- `hemat-api/src/features/transactions/transactionService.js` — CREATED
+- `hemat-api/src/features/transactions/transactionController.js` — CREATED
+- `hemat-api/src/features/transactions/transactionRouter.js` — CREATED
+- `hemat-api/src/routes/index.js` — MODIFIED (transactions router mounted)

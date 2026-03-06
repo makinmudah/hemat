@@ -1,6 +1,6 @@
 # Story 12.3: Frontend Categories Migration (IndexedDB → REST)
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -480,4 +480,12 @@ claude-sonnet-4-6
 
 ### Completion Notes List
 
+- All 6 ACs verified: MIGRATED_SLICES updated, categoryApi created, CRUD via API, archive removed, budget null for income, regression safe
+- handleArchive removed entirely, InboxOutlined import removed, both archive buttons (expense + income) removed
+- Budget logic changed from `parseFloat || 0` to `null` for no-limit categories
+
 ### File List
+
+- `hemat/hemat/src/shared/services/categoryApi.js` — CREATED
+- `hemat/hemat/src/shared/hooks/useLoadData.js` — MODIFIED (MIGRATED_SLICES + categoryApi)
+- `hemat/hemat/src/features/categories/components/CategoryList.jsx` — MODIFIED (db→categoryApi, archive removed, budget null)

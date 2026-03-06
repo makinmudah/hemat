@@ -1,6 +1,6 @@
 # Story 13.3: Transactions REST API — Update, Rate & Delete
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -608,4 +608,11 @@ claude-sonnet-4-6
 
 ### Completion Notes List
 
+- All 6 ACs verified: PUT update fields + wallet balance correction, PUT items with amount recalculation, PATCH rating, DELETE with balance reversal, validation, 404 on wrong user
+- Wallet balance atomically updated in all scenarios (amount change, items replace, delete)
+
 ### File List
+
+- `hemat-api/src/features/transactions/transactionService.js` — MODIFIED (update, updateRating, updateItems, remove added)
+- `hemat-api/src/features/transactions/transactionController.js` — MODIFIED (4 new exports)
+- `hemat-api/src/features/transactions/transactionRouter.js` — MODIFIED (PUT/:id, PATCH/:id/rating, PUT/:id/items, DELETE/:id)

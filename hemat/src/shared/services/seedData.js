@@ -158,8 +158,7 @@ export async function seedDatabase(db) {
   if (walletCount === 0) {
     await db.wallets.bulkPut(sampleWallets);
     await db.categories.bulkPut(sampleCategories);
-    await db.transactions.bulkPut(sampleTransactions);
-    await db.receiptItems.bulkPut(sampleReceiptItems);
+    // Transactions and receipt items are now seeded server-side
     console.log('Database seeded with sample data');
   }
 }

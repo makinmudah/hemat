@@ -1,0 +1,17 @@
+[Unit]
+Description=Hemat API (Express)
+After=network.target mariadb.service
+
+[Service]
+Type=simple
+User=dhs
+WorkingDirectory=/var/www/hemat/hemat-api
+EnvironmentFile=/var/www/hemat/hemat-api/.env
+ExecStart=/usr/bin/node src/server.js
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -3,7 +3,7 @@
 ## Story Information
 - **Epic**: 14 — Profile API, Migration & Dexie Cleanup
 - **Story ID**: 14-2
-- **Status**: ready-for-dev
+- **Status**: review
 - **Depends on**: Story 14.1 (Profile REST API), Story 13.4 (Frontend Transactions Migration)
 
 ## User Story

@@ -1,6 +1,6 @@
 # Story 14.1: Profile REST API
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
