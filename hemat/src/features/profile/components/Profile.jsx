@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Card, Typography, Flex, Switch, Button, Divider, Input, message, theme } from 'antd';
-import { EditOutlined, BellOutlined, CheckOutlined, CloseOutlined, GoogleOutlined } from '@ant-design/icons';
+import { EditOutlined, BellOutlined, CheckOutlined, CloseOutlined, GoogleOutlined, LogoutOutlined } from '@ant-design/icons';
 import { ProfileAvatar } from '@/shared/components/ProfileAvatar';
 import { toggleTheme } from '@/store/slices/themeSlice';
 import { updateProfile } from '@/store/slices/profileSlice';
+import { setUnauthenticated } from '@/store/slices/authSlice';
 import { profileApi } from '@/shared/services/profileApi';
 
 const { Text, Title } = Typography;
@@ -22,6 +23,14 @@ export function Profile() {
   const [editedAvatar, setEditedAvatar] = useState(profile.avatar);
 
   const isDarkMode = themeMode === 'dark';
+
+  const handleLogout = async () => {
+    await fetch(`${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/auth/logout`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+    dispatch(setUnauthenticated());
+  };
 
   const handleThemeToggle = async (checked) => {
     dispatch(toggleTheme());
@@ -173,6 +182,20 @@ export function Profile() {
             checked={profile.notificationPrefs?.streakReminders ?? true}
             onChange={handleNotificationToggle}
           />
+        </Flex>
+
+        <Divider style={{ margin: 0 }} />
+
+        {/* Logout */}
+        <Flex style={{ padding: '12px 16px' }}>
+          <Button
+            danger
+            icon={<LogoutOutlined />}
+            onClick={handleLogout}
+            block
+          >
+            Sign Out
+          </Button>
         </Flex>
 
       </Card>
