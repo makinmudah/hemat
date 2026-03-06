@@ -9,13 +9,17 @@ export class AuthError extends Error {
 }
 
 export async function apiRequest(url, options = {}) {
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+
   const response = await fetch(url, {
     ...options,
     credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
+    headers: isFormData
+      ? { ...options.headers }
+      : {
+          'Content-Type': 'application/json',
+          ...options.headers,
+        },
   });
 
   if (response.status === 401) {
@@ -25,7 +29,9 @@ export async function apiRequest(url, options = {}) {
 
   const json = await response.json();
   if (!json.success) {
-    throw new Error(json.error || 'API error');
+    const err = new Error(json.error || 'API error');
+    err.code = json.code;
+    throw err;
   }
   return json.data;
 }

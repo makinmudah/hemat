@@ -10,4 +10,16 @@ export const profileApi = {
       method: 'PUT',
       body: JSON.stringify(data),
     }),
+
+  updateGeminiKey: (geminiApiKey) =>
+    apiRequest(BASE, {
+      method: 'PUT',
+      body: JSON.stringify({ geminiApiKey, clearGeminiApiKey: false }),
+    }),
+
+  clearGeminiKey: () =>
+    apiRequest(BASE, {
+      method: 'PUT',
+      body: JSON.stringify({ clearGeminiApiKey: true }),
+    }),
 };

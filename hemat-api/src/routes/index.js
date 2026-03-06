@@ -15,5 +15,6 @@ router.use('/wallets', require('../features/wallets/walletRouter'));
 router.use('/categories', require('../features/categories/categoryRouter'));
 router.use('/transactions', require('../features/transactions/transactionRouter'));
 router.use('/profile', require('../features/profile/profileRouter'));
+router.use('/receipts', require('../features/receipts/receiptRouter'));
 
 module.exports = router;

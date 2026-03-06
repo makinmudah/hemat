@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Card, Typography, Flex, Switch, Button, Divider, Input, message, theme } from 'antd';
-import { EditOutlined, BellOutlined, CheckOutlined, CloseOutlined, GoogleOutlined, LogoutOutlined } from '@ant-design/icons';
+import { Card, Typography, Flex, Switch, Button, Divider, Input, Modal, Tag, message, theme } from 'antd';
+import { EditOutlined, BellOutlined, CheckOutlined, CloseOutlined, GoogleOutlined, LogoutOutlined, ApiOutlined, CheckCircleOutlined, DisconnectOutlined } from '@ant-design/icons';
 import { ProfileAvatar } from '@/shared/components/ProfileAvatar';
 import { toggleTheme } from '@/store/slices/themeSlice';
 import { updateProfile } from '@/store/slices/profileSlice';
@@ -21,6 +21,10 @@ export function Profile() {
   const [isEditing, setIsEditing] = useState(false);
   const [editedName, setEditedName] = useState(profile.displayName);
   const [editedAvatar, setEditedAvatar] = useState(profile.avatar);
+  const [geminiModalOpen, setGeminiModalOpen] = useState(false);
+  const [geminiKey, setGeminiKey] = useState('');
+  const [geminiSaving, setGeminiSaving] = useState(false);
+  const geminiKeyConfigured = useSelector(state => state.profile.geminiKeyConfigured);
 
   const isDarkMode = themeMode === 'dark';
 
@@ -64,6 +68,31 @@ export function Profile() {
     await profileApi.update(updated);
     message.success('Profile updated');
     setIsEditing(false);
+  };
+
+  const handleConnectGemini = async () => {
+    setGeminiSaving(true);
+    try {
+      const updated = await profileApi.updateGeminiKey(geminiKey.trim());
+      dispatch(updateProfile(updated));
+      message.success('Gemini connected');
+      setGeminiModalOpen(false);
+      setGeminiKey('');
+    } catch (err) {
+      message.error(err.message || 'Failed to save Gemini key');
+    } finally {
+      setGeminiSaving(false);
+    }
+  };
+
+  const handleDisconnectGemini = async () => {
+    try {
+      const updated = await profileApi.clearGeminiKey();
+      dispatch(updateProfile(updated));
+      message.success('Gemini disconnected');
+    } catch (err) {
+      message.error(err.message || 'Failed to disconnect Gemini');
+    }
   };
 
 
@@ -199,6 +228,50 @@ export function Profile() {
         </Flex>
 
       </Card>
+
+      {/* ── Integrations card ────────────────────────────────────────────────── */}
+      <Card title={<Text strong>Integrations</Text>} styles={{ body: { padding: 0 } }}>
+        <Flex justify="space-between" align="center" style={{ padding: '12px 16px' }}>
+          <Flex align="center" gap={8}>
+            <ApiOutlined style={{ color: token.colorTextSecondary }} />
+            <div>
+              <Text>Gemini AI</Text>
+              <div>
+                {geminiKeyConfigured
+                  ? <Tag color="success" icon={<CheckCircleOutlined />}>Connected</Tag>
+                  : <Tag color="default">Not connected</Tag>}
+              </div>
+            </div>
+          </Flex>
+          {geminiKeyConfigured
+            ? <Button danger size="small" icon={<DisconnectOutlined />} onClick={handleDisconnectGemini}>Disconnect</Button>
+            : <Button type="primary" size="small" onClick={() => setGeminiModalOpen(true)}>Connect</Button>}
+        </Flex>
+      </Card>
+
+      <Modal
+        title="Connect Gemini AI"
+        open={geminiModalOpen}
+        onCancel={() => { setGeminiModalOpen(false); setGeminiKey(''); }}
+        onOk={handleConnectGemini}
+        okText="Save"
+        confirmLoading={geminiSaving}
+        okButtonProps={{ disabled: !geminiKey.trim() }}
+      >
+        <Input.Password
+          placeholder="Enter your Gemini API key"
+          value={geminiKey}
+          onChange={(e) => setGeminiKey(e.target.value)}
+          style={{ marginTop: 8 }}
+        />
+        <Text type="secondary" style={{ display: 'block', marginTop: 8, fontSize: 12 }}>
+          Get your API key at{' '}
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">
+            aistudio.google.com
+          </a>
+          . Your key is encrypted and stored securely — never shared.
+        </Text>
+      </Modal>
 
     </Flex>
   );

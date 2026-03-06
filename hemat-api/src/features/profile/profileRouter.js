@@ -27,6 +27,13 @@ router.put(
   body('notificationPrefs')
     .optional()
     .isObject().withMessage('Notification preferences must be an object'),
+  body('geminiApiKey')
+    .optional({ nullable: true })
+    .isString().withMessage('Gemini API key must be a string')
+    .isLength({ min: 16 }).withMessage('Gemini API key is too short'),
+  body('clearGeminiApiKey')
+    .optional()
+    .isBoolean().withMessage('clearGeminiApiKey must be a boolean'),
   validate,
   profileController.updateProfile
 );

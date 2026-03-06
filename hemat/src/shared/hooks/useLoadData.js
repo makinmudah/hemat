@@ -17,6 +17,8 @@ const DEFAULT_PROFILE = {
   avatar: '👤',
   currencyPref: 'IDR',
   notificationPrefs: { streakReminders: true },
+  geminiKeyConfigured: false,
+  geminiKeyUpdatedAt: null,
 };
 
 /**

@@ -1,6 +1,7 @@
 import { apiRequest } from './apiClient';
 
 const BASE = `${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/transactions`;
+const RECEIPTS_BASE = `${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/receipts`;
 
 export const transactionApi = {
   getAll: () => apiRequest(BASE),
@@ -31,4 +32,10 @@ export const transactionApi = {
 
   delete: (id) =>
     apiRequest(`${BASE}/${id}`, { method: 'DELETE' }),
+
+  scanReceipt: (formData) =>
+    apiRequest(`${RECEIPTS_BASE}/scan`, {
+      method: 'POST',
+      body: formData,
+    }),
 };

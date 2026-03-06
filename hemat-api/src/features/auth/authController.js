@@ -3,11 +3,22 @@ const jwt = require('jsonwebtoken');
 const authService = require('./authService');
 
 const COOKIE_NAME = 'token';
+
+// Parse JWT_EXPIRES_IN (e.g. "7d", "24h") into milliseconds for the cookie maxAge.
+// Cookie and JWT expiry must be kept in sync so the browser discards the cookie
+// at the same time the token becomes invalid.
+function parseExpiresInMs(expiresIn = '7d') {
+  const units = { s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000 };
+  const match = String(expiresIn).match(/^(\d+)([smhd])$/);
+  if (!match) return 7 * 24 * 60 * 60 * 1000; // fallback 7d
+  return parseInt(match[1], 10) * units[match[2]];
+}
+
 const COOKIE_OPTIONS = {
   httpOnly: true,
   sameSite: 'lax',
   secure: process.env.NODE_ENV === 'production',
-  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in ms
+  maxAge: parseExpiresInMs(process.env.JWT_EXPIRES_IN),
 };
 
 /**

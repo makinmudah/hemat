@@ -2,6 +2,8 @@
 const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const { User } = require('../models');
+const seedService = require('../shared/services/seedService');
+const logger = require('../shared/utils/logger');
 
 if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
   passport.use(
@@ -21,7 +23,9 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
               avatar: profile.photos?.[0]?.value || null,
             },
           });
-          if (!created) {
+          if (created) {
+            await seedService.seedNewUser(user.id);
+          } else {
             await user.update({
               avatar: profile.photos?.[0]?.value || user.avatar,
             });
@@ -34,7 +38,7 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
     )
   );
 } else {
-  console.warn('[passport] GOOGLE_CLIENT_ID/SECRET not set — Google OAuth disabled. Set credentials in .env to enable.');
+  logger.warn('Google OAuth disabled — GOOGLE_CLIENT_ID/SECRET not set in .env');
 }
 
 // No serializeUser/deserializeUser needed — we use stateless JWT, not sessions

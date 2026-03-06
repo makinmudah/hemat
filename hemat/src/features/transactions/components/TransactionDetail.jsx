@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useParams, useHistory } from 'react-router-dom';
 import { Card, Button, Rate, message, Modal, Typography, Flex, theme, Input, Tag, InputNumber, Space, Select } from 'antd';
 import { EditOutlined, DeleteOutlined, ArrowLeftOutlined, PlusOutlined, MinusCircleOutlined, CheckOutlined, CloseOutlined } from '@ant-design/icons';
-import { deleteTransaction, updateTransaction, setReceiptItems } from '@/store/slices/transactionsSlice';
+import { deleteTransaction, updateTransaction } from '@/store/slices/transactionsSlice';
 import { updateWallet } from '@/store/slices/walletsSlice';
 import { transactionApi } from '@/shared/services/transactionApi';
 

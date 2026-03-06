@@ -8,6 +8,8 @@ const initialState = {
   notificationPrefs: {
     streakReminders: true,
   },
+  geminiKeyConfigured: false,
+  geminiKeyUpdatedAt: null,
 };
 
 const profileSlice = createSlice({

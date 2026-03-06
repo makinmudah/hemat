@@ -43,6 +43,19 @@ module.exports = (sequelize) => {
         type: DataTypes.JSON,
         allowNull: true,
       },
+      geminiApiKeyEncrypted: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
+      geminiKeyConfigured: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+      },
+      geminiKeyUpdatedAt: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
     },
     {
       sequelize,

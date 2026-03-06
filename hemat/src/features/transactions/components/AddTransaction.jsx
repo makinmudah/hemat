@@ -21,6 +21,7 @@ export function AddTransaction() {
 
   const [transactionType, setTransactionType] = useState('expense');
   const [itemsTotal, setItemsTotal] = useState(null);
+  const [ocrConfidence, setOcrConfidence] = useState(null);
 
   // Use local date (not UTC) to avoid midnight-7AM off-by-one for WIB (UTC+7) users
   const _d = new Date();
@@ -75,6 +76,37 @@ export function AddTransaction() {
     }
   };
 
+  const handleReceiptScanComplete = (scanResult) => {
+    const extracted = scanResult?.extracted || {};
+    const scannedItems = (extracted.lineItems || []).map((item) => ({
+      name: item.name || '',
+      qty: item.qty ?? 1,
+      unitPrice: item.unitPrice ?? 0,
+    }));
+
+    const total = scannedItems.reduce((sum, item) => {
+      const qty = parseFloat(item.qty) || 0;
+      const unitPrice = parseFloat(item.unitPrice) || 0;
+      return sum + qty * unitPrice;
+    }, 0);
+
+    const notesPrefix = extracted.merchant ? `${extracted.merchant}` : '';
+    const currentNotes = form.getFieldValue('notes') || '';
+
+    form.setFieldsValue({
+      amount: extracted.amount ?? (total > 0 ? total : undefined),
+      date: extracted.date || today,
+      items: scannedItems,
+      notes: [notesPrefix, currentNotes].filter(Boolean).join(' - '),
+    });
+
+    if (total > 0) {
+      setItemsTotal(total);
+    }
+
+    setOcrConfidence(scanResult?.confidence || null);
+  };
+
   return (
     <div style={{
       backgroundColor: transactionType === 'expense' ? token.colorErrorBg : token.colorSuccessBg,
@@ -114,7 +146,7 @@ export function AddTransaction() {
               items={[{
                 key: 'receipt',
                 label: 'Scan Receipt (optional)',
-                children: <ReceiptCapture />,
+                children: <ReceiptCapture onScanComplete={handleReceiptScanComplete} />,
               }]}
               style={{ marginBottom: 8 }}
             />
@@ -179,6 +211,13 @@ export function AddTransaction() {
                       <strong>Items Total: Rp {itemsTotal.toLocaleString('id-ID')}</strong>
                     </Form.Item>
                   )}
+                  {Array.isArray(ocrConfidence?.lineItems) && ocrConfidence.lineItems.some((item) => item?.name?.isUncertain || item?.qty?.isUncertain || item?.unitPrice?.isUncertain) && (
+                    <Form.Item>
+                      <div style={{ color: '#d48806' }}>
+                        Some line-item values are uncertain and highlighted for review.
+                      </div>
+                    </Form.Item>
+                  )}
                 </>
               )}
             </Form.List>
@@ -198,6 +237,11 @@ export function AddTransaction() {
                 style={{ fontSize: 28, fontWeight: 600 }}
               />
             </Form.Item>
+            {ocrConfidence?.amount?.isUncertain && (
+              <div style={{ color: '#d48806', marginTop: -16, marginBottom: 12 }}>
+                Amount needs review (OCR uncertain)
+              </div>
+            )}
 
             {/* 5. Category — filtered by transactionType */}
             <Form.Item
@@ -210,8 +254,13 @@ export function AddTransaction() {
                 options={categories
                   .filter(cat => cat.type === transactionType)
                   .map(cat => ({ value: cat.id, label: cat.name }))}
-              />
+                />
             </Form.Item>
+            {ocrConfidence && (
+              <div style={{ color: '#d48806', marginTop: -16, marginBottom: 12 }}>
+                Category is selected manually after scan.
+              </div>
+            )}
 
             {/* 6. Date — defaults to today; required to prevent empty date in DB */}
             <Form.Item
@@ -222,6 +271,11 @@ export function AddTransaction() {
             >
               <Input type="date" />
             </Form.Item>
+            {ocrConfidence?.date?.isUncertain && (
+              <div style={{ color: '#d48806', marginTop: -16, marginBottom: 12 }}>
+                Date needs review (OCR uncertain)
+              </div>
+            )}
 
             {/* 7. Notes */}
             <Form.Item label="Notes" name="notes">
