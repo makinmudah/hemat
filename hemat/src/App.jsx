@@ -50,6 +50,7 @@ import Insights from "./features/insights/components/Insights";
 import Profile from "./features/profile/components/Profile";
 import NotificationCenter from "./features/notifications/components/NotificationCenter";
 import Login from "./features/auth/components/Login";
+import LandingPage from "./features/auth/components/LandingPage";
 
 const { Header, Content, Sider } = Layout;
 
@@ -451,7 +452,15 @@ function AuthGate() {
   }
 
   if (!isAuthenticated) {
-    return <Login />;
+    return (
+      <Router>
+        <Switch>
+          <Route exact path="/login" component={Login} />
+          <Route exact path="/" component={LandingPage} />
+          <Redirect to="/" />
+        </Switch>
+      </Router>
+    );
   }
 
   return <AuthenticatedApp />;
@@ -466,6 +475,7 @@ function AuthenticatedApp() {
   return (
     <Router>
       <AppLayout />
+      <InstallPrompt />
     </Router>
   );
 }
@@ -482,7 +492,6 @@ function App() {
     >
       <AntApp>
         <AuthGate />
-        <InstallPrompt />
       </AntApp>
     </ConfigProvider>
   );

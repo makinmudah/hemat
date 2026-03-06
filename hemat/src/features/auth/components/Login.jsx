@@ -1,5 +1,6 @@
 import { Button, theme as antdTheme } from 'antd';
-import { GoogleOutlined } from '@ant-design/icons';
+import { GoogleOutlined, ArrowLeftOutlined } from '@ant-design/icons';
+import { Link } from 'react-router-dom';
 
 export default function Login() {
   const { token } = antdTheme.useToken();
@@ -17,11 +18,18 @@ export default function Login() {
         padding: 24,
       }}
     >
+      {/* Client-side navigation back to landing — no full reload */}
+      <Link
+        to="/"
+        style={{ color: token.colorTextSecondary, marginBottom: 24, display: 'flex', alignItems: 'center', gap: 4, textDecoration: 'none' }}
+      >
+        <ArrowLeftOutlined /> Kembali ke beranda
+      </Link>
       <h1 style={{ fontSize: 48, fontWeight: 700, marginBottom: 8, color: token.colorText }}>
         hemat
       </h1>
       <p style={{ color: token.colorTextSecondary, marginBottom: 32, fontSize: 16 }}>
-        Track spending, save more
+        Kelola keuanganmu dengan mudah
       </p>
       <Button
         type="primary"
@@ -29,7 +37,7 @@ export default function Login() {
         icon={<GoogleOutlined />}
         href={googleUrl}
       >
-        Sign in with Google
+        Masuk dengan Google
       </Button>
     </div>
   );
