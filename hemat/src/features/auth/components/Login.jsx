@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 export default function Login() {
   const { token } = antdTheme.useToken();
-  const googleUrl = `${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/auth/google`;
+  const googleUrl = `${import.meta.env.VITE_API_BASE_URL || ''}/auth/google`;
 
   return (
     <div

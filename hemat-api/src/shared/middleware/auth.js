@@ -3,7 +3,8 @@ const jwt = require('jsonwebtoken');
 const AppError = require('../errors/AppError');
 
 module.exports = function auth(req, res, next) {
-  const token = req.cookies?.token;
+  const authHeader = req.headers.authorization;
+  const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
 
   if (!token) {
     return next(new AppError('Unauthenticated', 401));

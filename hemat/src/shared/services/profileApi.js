@@ -1,6 +1,6 @@
 import { apiRequest } from './apiClient';
 
-const BASE = `${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/profile`;
+const BASE = `${import.meta.env.VITE_API_BASE_URL || ''}/profile`;
 
 export const profileApi = {
   get: () => apiRequest(BASE),

@@ -34,10 +34,10 @@ router.get('/google/callback', (req, res, next) => {
   })(req, res, next);
 }, authController.googleCallback);
 
-// GET /api/v1/auth/me — requires valid JWT (applied at route level, not global)
+// GET /auth/me — requires valid JWT (applied at route level, not global)
 router.get('/me', auth, authController.me);
 
-// POST /api/v1/auth/logout — public (clears cookie regardless of JWT validity)
+// POST /auth/logout — public; client-side clears localStorage token
 router.post('/logout', authController.logout);
 
 module.exports = router;

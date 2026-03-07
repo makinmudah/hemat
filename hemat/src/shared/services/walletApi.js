@@ -1,6 +1,6 @@
 import { apiRequest } from './apiClient';
 
-const BASE = `${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/wallets`;
+const BASE = `${import.meta.env.VITE_API_BASE_URL || ''}/wallets`;
 
 export const walletApi = {
   /** Returns [{ id, name, balance, archived }] */

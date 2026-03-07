@@ -1,6 +1,6 @@
 import { apiRequest } from './apiClient';
 
-const BASE = `${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/categories`;
+const BASE = `${import.meta.env.VITE_API_BASE_URL || ''}/categories`;
 
 export const categoryApi = {
   getAll: () => apiRequest(BASE),

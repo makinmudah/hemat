@@ -108,11 +108,7 @@ export function AddTransaction() {
   };
 
   return (
-    <div style={{
-      backgroundColor: transactionType === 'expense' ? token.colorErrorBg : token.colorSuccessBg,
-      transition: 'background-color 0.2s',
-      padding: '16px 16px 0',
-    }}>
+    <div style={{ padding: '16px 16px 0' }}>
       <div style={{ maxWidth: 480, margin: '0 auto' }}>
         <Card
           title="Add Transaction"

@@ -1,0 +1,56 @@
+name: Deploy Frontend
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'hemat/**'
+      - 'deploy/nginx/**'
+      - '.github/workflows/deploy-frontend.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: hemat/package-lock.json
+
+      - name: Install dependencies
+        working-directory: hemat
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: hemat
+        env:
+          VITE_API_BASE_URL: https://api.makinmudah.com/hemat
+        run: npm run build
+
+      - name: SCP dist to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: hemat/dist/
+          target: /var/www/hemat.makinmudah.com/${{ github.sha }}/
+          strip_components: 2
+
+      - name: Activate new release
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            ln -sfn /var/www/hemat.makinmudah.com/${{ github.sha }} /var/www/hemat.makinmudah.com/live
+            test -f /var/www/hemat.makinmudah.com/live/index.html || { echo "index.html missing after symlink swap — strip_components may have failed"; exit 1; }
+            ls -dt /var/www/hemat.makinmudah.com/[0-9a-f]* 2>/dev/null | tail -n +6 | xargs rm -rf

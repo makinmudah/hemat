@@ -425,18 +425,39 @@ function AuthGate() {
 
   useEffect(() => {
     async function checkAuth() {
+      // Extract token from OAuth redirect (?token=<jwt>)
+      const params = new URLSearchParams(window.location.search);
+      const urlToken = params.get('token');
+      if (urlToken) {
+        // Strip token from URL bar before storing — minimises exposure window
+        window.history.replaceState({}, document.title, window.location.pathname);
+        localStorage.setItem('token', urlToken);
+      }
+
+      const token = urlToken || localStorage.getItem('token');
+      if (!token) {
+        dispatch(setUnauthenticated());
+        return;
+      }
+
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/auth/me`,
-          { credentials: 'include' }
+          `${import.meta.env.VITE_API_BASE_URL || ''}/auth/me`,
+          { headers: { Authorization: `Bearer ${token}` } }
         );
         if (response.ok) {
           const json = await response.json();
           dispatch(setAuthenticated(json.data));
+        } else if (response.status === 401) {
+          // Token is invalid or expired — clear it so the user must re-authenticate
+          localStorage.removeItem('token');
+          dispatch(setUnauthenticated());
         } else {
+          // 5xx or other server error — do NOT remove token; server may be temporarily down
           dispatch(setUnauthenticated());
         }
       } catch {
+        // Network error — do NOT remove token
         dispatch(setUnauthenticated());
       }
     }

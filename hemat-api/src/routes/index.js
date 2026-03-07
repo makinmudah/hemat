@@ -7,7 +7,7 @@ const authRouter = require('../features/auth/authRouter');
 // ── Public routes (NO JWT guard) ──────────────────────────────────────────────
 router.use('/auth', authRouter);
 
-// ── JWT guard: all routes below require valid JWT cookie ──────────────────────
+// ── JWT guard: all routes below require valid Bearer token ────────────────────
 router.use(auth);
 
 // ── Protected feature routers ─────────────────────────────────────────────────

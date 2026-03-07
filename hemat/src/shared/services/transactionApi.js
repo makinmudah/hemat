@@ -1,7 +1,7 @@
 import { apiRequest } from './apiClient';
 
-const BASE = `${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/transactions`;
-const RECEIPTS_BASE = `${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/receipts`;
+const BASE = `${import.meta.env.VITE_API_BASE_URL || ''}/transactions`;
+const RECEIPTS_BASE = `${import.meta.env.VITE_API_BASE_URL || ''}/receipts`;
 
 export const transactionApi = {
   getAll: () => apiRequest(BASE),

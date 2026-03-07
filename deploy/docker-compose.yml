@@ -1,0 +1,8 @@
+services:
+  hemat-api:
+    image: dhanifudin/hemat-api:latest
+    container_name: hemat-api
+    network_mode: host
+    restart: always
+    pull_policy: always
+    env_file: .env

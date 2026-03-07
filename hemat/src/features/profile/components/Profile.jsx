@@ -28,11 +28,8 @@ export function Profile() {
 
   const isDarkMode = themeMode === 'dark';
 
-  const handleLogout = async () => {
-    await fetch(`${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/auth/logout`, {
-      method: 'POST',
-      credentials: 'include',
-    });
+  const handleLogout = () => {
+    localStorage.removeItem('token');
     dispatch(setUnauthenticated());
   };
 
@@ -122,7 +119,7 @@ export function Profile() {
                 icon={<GoogleOutlined />}
                 onClick={() => {
                   if (window.confirm('This will leave the page and discard unsaved edits. Continue?')) {
-                    window.location.href = `${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/auth/google`;
+                    window.location.href = `${import.meta.env.VITE_API_BASE_URL || ''}/auth/google`;
                   }
                 }}
                 style={{ marginTop: 4 }}
