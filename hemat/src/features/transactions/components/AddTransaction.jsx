@@ -9,6 +9,29 @@ import { transactionApi } from '@/shared/services/transactionApi';
 import ReceiptCapture from './ReceiptCapture';
 import { useResponsive } from '@/shared/hooks/useResponsive';
 
+// Locale-aware number formatting — computed once at module level since
+// navigator.language does not change during a page session.
+const _locale = navigator.language;
+const _localeParts = new Intl.NumberFormat(_locale).formatToParts(1000.1);
+const _decimalSep = _localeParts.find(p => p.type === 'decimal')?.value || '.';
+const _groupSep = _localeParts.find(p => p.type === 'group')?.value || ',';
+// Pre-compiled regex: escape the group separator in case it has regex special meaning
+const _groupRegex = new RegExp(_groupSep.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+const _numFormatter = new Intl.NumberFormat(_locale, { maximumFractionDigits: 2 });
+
+function formatNumber(value) {
+  if (value === undefined || value === null || value === '') return '';
+  return _numFormatter.format(Number(value));
+}
+
+function parseNumber(value) {
+  if (!value) return undefined;
+  // Strip group separators then normalize locale decimal to JS decimal ('.')
+  const cleaned = value.replace(_groupRegex, '').replace(_decimalSep, '.');
+  const num = Number(cleaned);
+  return isNaN(num) ? undefined : num;
+}
+
 export function AddTransaction() {
   const dispatch = useDispatch();
   const history = useHistory();
@@ -40,7 +63,7 @@ export function AddTransaction() {
   };
 
   const onFinish = async (values) => {
-    const rawAmount = itemsTotal != null ? itemsTotal : parseFloat(values.amount);
+    const rawAmount = itemsTotal != null ? itemsTotal : Number(values.amount || 0);
     const amount = transactionType === 'expense'
       ? -Math.abs(rawAmount)
       : Math.abs(rawAmount);
@@ -192,7 +215,7 @@ export function AddTransaction() {
                         name={[name, 'unitPrice']}
                         rules={[{ required: true, message: 'Price' }]}
                       >
-                        <InputNumber placeholder="Unit price" min={0} style={{ width: 100 }} />
+                        <InputNumber placeholder="Unit price" min={0} style={{ width: 100 }} formatter={formatNumber} parser={parseNumber} />
                       </Form.Item>
                       <MinusCircleOutlined onClick={() => remove(name)} />
                     </Space>
@@ -204,7 +227,7 @@ export function AddTransaction() {
                   </Form.Item>
                   {itemsTotal != null && (
                     <Form.Item>
-                      <strong>Items Total: Rp {itemsTotal.toLocaleString('id-ID')}</strong>
+                      <strong>Items Total: Rp {itemsTotal.toLocaleString(_locale)}</strong>
                     </Form.Item>
                   )}
                   {Array.isArray(ocrConfidence?.lineItems) && ocrConfidence.lineItems.some((item) => item?.name?.isUncertain || item?.qty?.isUncertain || item?.unitPrice?.isUncertain) && (
@@ -224,13 +247,14 @@ export function AddTransaction() {
               name="amount"
               rules={itemsTotal == null ? [{ required: true, message: 'Please enter amount' }] : []}
             >
-              <Input
-                type="number"
-                inputMode="decimal"
+              <InputNumber
                 placeholder="0"
                 prefix="Rp"
+                formatter={formatNumber}
+                parser={parseNumber}
+                min={0}
                 disabled={itemsTotal != null}
-                style={{ fontSize: 28, fontWeight: 600 }}
+                style={{ width: '100%', fontSize: 28, fontWeight: 600 }}
               />
             </Form.Item>
             {ocrConfidence?.amount?.isUncertain && (
