@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { Card, Button, message, Modal, Typography, Alert } from 'antd';
-import { CameraOutlined, LoadingOutlined, ApiOutlined } from '@ant-design/icons';
+import { CameraOutlined, LoadingOutlined } from '@ant-design/icons';
 import { receiptApi } from '@/shared/services/receiptApi';
 
 const { Text } = Typography;
@@ -81,16 +81,17 @@ export function ReceiptCapture({ onScanComplete }) {
         footer={null}
         width={400}
       >
-        {!geminiKeyConfigured ? (
-          <Alert
-            icon={<ApiOutlined />}
-            message="Gemini AI not connected"
-            description="Connect your Gemini API key in Profile → Integrations to enable receipt scanning."
-            type="warning"
-            showIcon
-          />
-        ) : !scanResult ? (
+        {!scanResult ? (
           <>
+            {!geminiKeyConfigured && (
+              <Alert
+                message="Using shared quota"
+                description="Connect your Gemini API key in Profile → Integrations for unlimited scanning."
+                type="info"
+                showIcon
+                style={{ marginBottom: 12 }}
+              />
+            )}
             <input
               type="file"
               accept="image/*"
