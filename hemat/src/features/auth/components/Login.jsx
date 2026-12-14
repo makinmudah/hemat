@@ -36,6 +36,8 @@ export default function Login() {
         size="large"
         icon={<GoogleOutlined />}
         href={googleUrl}
+        data-track="login_clicked"
+        data-track-cta="login-google"
       >
         Masuk dengan Google
       </Button>

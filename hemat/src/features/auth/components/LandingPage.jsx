@@ -10,6 +10,7 @@ import {
 } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import ThemeToggle from '@/shared/components/ThemeToggle';
+import { ChangeChoice } from '@/shared/analytics/ConsentBanner';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -83,7 +84,7 @@ export default function LandingPage() {
             Catat pengeluaran, pantau budget, dan hemat lebih banyak — langsung dari genggamanmu.
           </Paragraph>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link to="/login">
+            <Link to="/login" data-track="login_clicked" data-track-cta="landing">
               <Button type="primary" size="large" icon={<GoogleOutlined />}>
                 Masuk dengan Google
               </Button>
@@ -192,7 +193,7 @@ export default function LandingPage() {
           <Paragraph style={{ fontSize: 16, color: token.colorTextSecondary, marginBottom: 32 }}>
             Gratis selamanya. Tidak perlu kartu kredit. Langsung pakai.
           </Paragraph>
-          <Link to="/login">
+          <Link to="/login" data-track="login_clicked" data-track-cta="landing-bottom">
             <Button type="primary" size="large" icon={<GoogleOutlined />}>
               Masuk dengan Google
             </Button>
@@ -209,6 +210,7 @@ export default function LandingPage() {
         <Text style={{ color: token.colorTextSecondary, fontSize: 13 }}>
           © 2026 hemat · Dibuat dengan semangat di Indonesia
         </Text>
+        <ChangeChoice />
       </footer>
 
     </div>

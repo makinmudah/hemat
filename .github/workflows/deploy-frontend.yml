@@ -32,6 +32,8 @@ jobs:
         working-directory: hemat
         env:
           VITE_API_BASE_URL: https://api.makinmudah.com/hemat
+          # public Google Analytics measurement ID (repository variable HEMAT_GA_ID); empty = no analytics, no banner
+          VITE_GA_ID: ${{ vars.HEMAT_GA_ID }}
         run: npm run build
 
       - name: SCP dist to VPS

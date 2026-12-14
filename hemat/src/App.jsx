@@ -51,6 +51,7 @@ import Profile from "./features/profile/components/Profile";
 import NotificationCenter from "./features/notifications/components/NotificationCenter";
 import Login from "./features/auth/components/Login";
 import LandingPage from "./features/auth/components/LandingPage";
+import Analytics from "./shared/analytics/ConsentBanner";
 
 const { Header, Content, Sider } = Layout;
 
@@ -480,6 +481,8 @@ function AuthGate() {
           <Route exact path="/" component={LandingPage} />
           <Redirect to="/" />
         </Switch>
+        {/* visitor statistics for the signed-out pages only, after the visitor accepts (src/shared/analytics): the signed-in app below never renders this */}
+        <Analytics />
       </Router>
     );
   }
